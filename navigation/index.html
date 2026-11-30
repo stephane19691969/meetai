@@ -138,6 +138,16 @@ body.full #sheet{transform:translateY(110%);pointer-events:none}body.full #map{b
 .gate{border-radius:12px;padding:8px 10px;margin:6px 0;background:rgba(22,163,74,.12);border-left:4px solid #16a34a}.gate.no{background:rgba(185,28,28,.1);border-color:#b91c1c}.gate.unc{background:rgba(245,158,11,.14);border-color:#f59e0b}
 body.full #tideChip{top:calc(66px + env(safe-area-inset-top))}
 @media (orientation:landscape) and (max-height:620px){#tideChip{left:calc(50% - min(380px,44vw)/2)}body.full #tideChip{left:50%}}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{border-radius:999px;padding:6px 12px;font-size:13px}.chips button.on{background:var(--acc,#0e7c86);color:#fff;border-color:transparent}
+.fweek{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 10px}.fwk{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;border-radius:12px;font-size:11px}.fwk b{font-size:15px}.fwk i{font-style:normal;font-size:9px;letter-spacing:-1px}.fwk.on{background:var(--acc,#0e7c86);color:#fff}.fwk.on i{color:#fff!important}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0}.fst{font-size:22px;letter-spacing:1px;line-height:1}
+.fh{margin:12px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
+.fbest{display:flex;gap:6px;flex-wrap:wrap}.fbest div{border-left:4px solid;border-radius:10px;padding:6px 10px;background:rgba(14,124,134,.08)}.fbest b{display:block;font-size:14px}.fbest small{opacity:.7}
+.fleg{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;opacity:.8;margin:4px 0}.fleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:12px}.fgrid div{background:rgba(14,124,134,.07);border-radius:12px;padding:8px 10px}.fgrid b{font-size:13px}
+.fcard{display:block;width:100%;text-align:left;border-radius:16px;padding:12px 14px;margin:6px 0 4px;background:linear-gradient(135deg,rgba(14,124,134,.12),rgba(15,42,92,.08));border:1px solid rgba(14,124,134,.25)}
+.fstat{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fstat div{display:flex;flex-direction:column}.fstat b{font-size:18px}.fstat small{opacity:.7;font-size:12px}
 </style>
 </head>
 <body>
@@ -650,20 +660,20 @@ function catchForm(ll,id){const old=id?CATCH.find(x=>x.id===id):null;const Q=Obj
  $('#cAdd').onclick=()=>{const v=$('#cNew').value.trim();if(!v)return;const k=v[0].toUpperCase()+v.slice(1);if(!list.includes(k))list.splice(list.length-1,0,k);Q[k]=(Q[k]||0)+1;$('#cNew').value='';$('#cF').value='';draw();};
  draw();
  $('#cS').onclick=async()=>{if(!catTot({esp:Q})){toast('Ajoute au moins un poisson.');return;}
-  const c=old||{id:'c'+Date.now(),ll,photo:null};Object.assign(c,{t:new Date($('#cD').value).getTime()||Date.now(),pers:Math.max(1,+$('#cP').value||1),esp:Q,tech:$('#cT').value,kg:$('#cK').value,notes:$('#cN').value.trim()});
+  const c=old||{id:'c'+Date.now(),ll,photo:null};Object.assign(c,{t:new Date($('#cD').value).getTime()||Date.now(),pers:Math.max(1,+$('#cP').value||1),esp:Q,tech:$('#cT').value,kg:$('#cK').value,notes:$('#cN').value.trim()});c.cond=condNow(c.t);
   const f=$('#cPh').files[0];if(f){try{const b=await shrink(f);await IDB.put('photos',{id:c.id,blob:b});c.photo=c.id;}catch(e){toast('Photo non enregistrée.');}}
   if(!old)CATCH.push(c);saveCatch();closeModal();toast('Pêche enregistrée : '+catTot(c)+' prise'+(catTot(c)>1?'s':''));};}
 async function showCatch(id){const c=CATCH.find(x=>x.id===id);if(!c)return;let img='';if(c.photo){const p=await IDB.get('photos',c.photo);if(p)img=`<img src="${URL.createObjectURL(p.blob)}" style="width:100%;border-radius:10px;margin-top:8px">`;}
  openModal(`<h3>🎣 Pêche du ${new Date(c.t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</h3><div class="muted">${new Date(c.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${pos2(c.ll)} · ${c.pers} pêcheur${c.pers>1?'s':''}${c.tech?' · '+esc(c.tech):''}${c.kg?' · '+esc(c.kg)+' kg':''}</div>
- <div class="card" style="margin-top:8px">${Object.entries(c.esp).map(([k,v])=>`<div class="row"><div class="t"><b>${esc(k)}</b></div><b>${v}</b></div>`).join('')}</div>${c.notes?`<p>${esc(c.notes)}</p>`:''}${img}
+ ${c.cond?`<div class="muted" style="font-size:12px;margin-top:6px">${condTxt(c.cond)}</div>`:''}<div class="card" style="margin-top:8px">${Object.entries(c.esp).map(([k,v])=>`<div class="row"><div class="t"><b>${esc(k)}</b></div><b>${v}</b></div>`).join('')}</div>${c.notes?`<p>${esc(c.notes)}</p>`:''}${img}
  <div class="bar"><button class="red" id="cDel">Supprimer</button><button id="cEd">Modifier</button><button id="cGo">Y retourner</button><span class="sp"></span><button data-close>Fermer</button></div>`);
  $('#cDel').onclick=async()=>{if(!confirm('Supprimer cette pêche ?'))return;CATCH=CATCH.filter(x=>x.id!==id);if(c.photo)await IDB.del('photos',c.photo);saveCatch();closeModal();};
  $('#cEd').onclick=()=>catchForm(c.ll,c.id);$('#cGo').onclick=()=>{FOLLOW={pts:[c.ll],i:0};closeModal();hud();setTab('nav');};}
 function carnetPecheHtml(){const yr=new Date().getFullYear();const Y=CATCH.filter(c=>new Date(c.t).getFullYear()===yr);const tot={};Y.forEach(c=>Object.entries(c.esp).forEach(([k,v])=>tot[k]=(tot[k]||0)+v));
  const top=Object.entries(tot).sort((a,b)=>b[1]-a[1]);
- return `<div class="bar" style="margin-top:4px"><button class="pri" id="ctGuide" style="flex:1">📖 Identifier un poisson ou un crustacé</button></div><h3>Carnet de pêche</h3><div class="card">${CATCH.length?`<div class="muted" style="margin-bottom:6px">${yr} : ${Y.length} sortie${Y.length>1?'s':''} · ${top.reduce((a,b)=>a+b[1],0)} prises${top.length?' · '+top.slice(0,4).map(([k,v])=>esc(k)+' '+v).join(', '):''}</div>`+CATCH.slice().sort((a,b)=>b.t-a.t).map(c=>`<div class="row" data-ct="${c.id}" style="cursor:pointer"><span style="font-size:20px">🐟</span><div class="t"><b>${new Date(c.t).toLocaleDateString('fr-FR')} · ${catTot(c)} prise${catTot(c)>1?'s':''}</b><small>${Object.entries(c.esp).map(([k,v])=>esc(k)+' ×'+v).join(', ')}${c.tech?' · '+esc(c.tech):''}</small></div></div>`).join(''):'<div class="muted">Aucune pêche notée. Touche le bouton poisson sur la carte pour ajouter ta pêche du jour.</div>'}</div>
- ${CATCH.length?'<div class="bar"><button class="sm" id="ctCsv">Exporter (tableur)</button><button class="sm" id="ctAll">Tout voir sur la carte</button></div>':''}`;}
-function bindCarnetPeche(){const p=$('#panel');$('#ctGuide').onclick=guideEspeces;p.querySelectorAll('[data-ct]').forEach(r=>r.onclick=()=>{const c=CATCH.find(x=>x.id===r.dataset.ct);map.setView(c.ll,Math.max(map.getZoom(),14));showCatch(c.id);});
+ return fishTodayHtml()+`<div class="bar" style="margin-top:4px"><button class="pri" id="ctGuide" style="flex:1">📖 Identifier un poisson ou un crustacé</button></div><h3>Carnet de pêche</h3><div class="card">${CATCH.length?`<div class="muted" style="margin-bottom:6px">${yr} : ${Y.length} sortie${Y.length>1?'s':''} · ${top.reduce((a,b)=>a+b[1],0)} prises${top.length?' · '+top.slice(0,4).map(([k,v])=>esc(k)+' '+v).join(', '):''}</div>`+CATCH.slice().sort((a,b)=>b.t-a.t).map(c=>`<div class="row" data-ct="${c.id}" style="cursor:pointer"><span style="font-size:20px">🐟</span><div class="t"><b>${new Date(c.t).toLocaleDateString('fr-FR')} · ${catTot(c)} prise${catTot(c)>1?'s':''}</b><small>${Object.entries(c.esp).map(([k,v])=>esc(k)+' ×'+v).join(', ')}${c.tech?' · '+esc(c.tech):''}${c.cond?'<br>'+condTxt(c.cond):''}</small></div></div>`).join(''):'<div class="muted">Aucune pêche notée. Touche le bouton poisson sur la carte pour ajouter ta pêche du jour.</div>'}</div>
+ ${fishStatsHtml()} ${CATCH.length?'<div class="bar"><button class="sm" id="ctCsv">Exporter (tableur)</button><button class="sm" id="ctAll">Tout voir sur la carte</button></div>':''}`;}
+function bindCarnetPeche(){const p=$('#panel');$('#ctGuide').onclick=guideEspeces;$('#fcOpen').onclick=()=>{FDAY=0;showFishFc();};if(!bindCarnetPeche.wx){bindCarnetPeche.wx=1;fishWx(ST.port&&ST.port.ll||[48.6,-2.82]).then(()=>{if(TAB==='traces')renderTraces();});}p.querySelectorAll('[data-ct]').forEach(r=>r.onclick=()=>{const c=CATCH.find(x=>x.id===r.dataset.ct);map.setView(c.ll,Math.max(map.getZoom(),14));showCatch(c.id);});
  if($('#ctAll'))$('#ctAll').onclick=()=>map.fitBounds(CATCH.map(c=>c.ll),{padding:[40,40],maxZoom:15});
  if($('#ctCsv'))$('#ctCsv').onclick=()=>{const rows=[['Date','Heure','Latitude','Longitude','Espèce','Nombre','Pêcheurs','Technique','Poids total (kg)','Notes']];CATCH.slice().sort((a,b)=>a.t-b.t).forEach(c=>Object.entries(c.esp).forEach(([k,v])=>{const d=new Date(c.t);rows.push([d.toLocaleDateString('fr-FR'),d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),c.ll[0].toFixed(5),c.ll[1].toFixed(5),k,v,c.pers,c.tech||'',c.kg||'',c.notes||'']);}));
   const csv='﻿'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='carnet-de-peche.csv';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500);};}
@@ -811,6 +821,107 @@ function showTides(){const d0=midnight(Date.now())+TIDE_DAY*864e5;const d1=d0+86
  $('#tdP').onclick=()=>{TIDE_DAY--;showTides();};$('#tdN').onclick=()=>{TIDE_DAY++;showTides();};}
 $('#tideChip').onclick=()=>{TIDE_DAY=0;showTides();};
 drawTideChip();setInterval(drawTideChip,60000);
+/* ===== Prévisions de pêche (solunaire, marée, lumière, météo) ===== */
+const AS=(()=>{const R=Math.PI/180,E=R*23.4397,sin=Math.sin,cos=Math.cos,tan=Math.tan,asin=Math.asin,atan=Math.atan2,acos=Math.acos;
+ const days=t=>t/864e5-0.5+2440588-2451545;
+ const ra=(l,b)=>atan(sin(l)*cos(E)-tan(b)*sin(E),cos(l)),dec=(l,b)=>asin(sin(b)*cos(E)+cos(b)*sin(E)*sin(l));
+ const alt=(H,p,d)=>asin(sin(p)*sin(d)+cos(p)*cos(d)*cos(H)),sid=(d,lw)=>R*(280.16+360.9856235*d)-lw;
+ const sunC=d=>{const M=R*(357.5291+0.98560028*d);const L=M+R*(1.9148*sin(M)+0.02*sin(2*M)+0.0003*sin(3*M))+R*102.9372+Math.PI;return {dec:dec(L,0),ra:ra(L,0)};};
+ const moonC=d=>{const L=R*(218.316+13.176396*d),M=R*(134.963+13.064993*d),F=R*(93.272+13.229350*d);const l=L+R*6.289*sin(M),b=R*5.128*sin(F);return {ra:ra(l,b),dec:dec(l,b),dist:385001-20905*cos(M)};};
+ const sunAlt=(t,lat,lng)=>{const d=days(t),c=sunC(d);return alt(sid(d,R*-lng)-c.ra,R*lat,c.dec)/R;};
+ const moonAlt=(t,lat,lng)=>{const d=days(t),c=moonC(d);const H=sid(d,R*-lng)-c.ra;let h=alt(H,R*lat,c.dec);h-=asin(6378.14/c.dist)*cos(h);return h/R;};
+ const illum=t=>{const d=days(t),s=sunC(d),m=moonC(d),sd=149598000;const phi=acos(sin(s.dec)*sin(m.dec)+cos(s.dec)*cos(m.dec)*cos(s.ra-m.ra));const inc=atan(sd*sin(phi),m.dist-sd*cos(phi));const ang=atan(cos(s.dec)*sin(s.ra-m.ra),sin(s.dec)*cos(m.dec)-cos(s.dec)*sin(m.dec)*cos(s.ra-m.ra));return {frac:(1+cos(inc))/2,phase:0.5+0.5*inc*(ang<0?-1:1)/Math.PI};};
+ function events(t0,t1,lat,lng){const st=5*6e4,out={sunrise:[],sunset:[],moonrise:[],moonset:[],up:[],down:[]};
+  let ps=sunAlt(t0-st,lat,lng),pm=moonAlt(t0-st,lat,lng),pm2=moonAlt(t0-2*st,lat,lng);
+  for(let t=t0;t<=t1;t+=st){const s=sunAlt(t,lat,lng),m=moonAlt(t,lat,lng);
+   if(ps<-0.833&&s>=-0.833)out.sunrise.push(t);if(ps>=-0.833&&s<-0.833)out.sunset.push(t);
+   if(pm<0.133&&m>=0.133)out.moonrise.push(t);if(pm>=0.133&&m<0.133)out.moonset.push(t);
+   if(pm>pm2&&pm>=m)out.up.push(t-st);if(pm<pm2&&pm<=m)out.down.push(t-st);
+   ps=s;pm2=pm;pm=m;}return out;}
+ return {sunAlt,moonAlt,illum,events};})();
+const MOONTXT=p=>p<0.03||p>0.97?'Nouvelle lune':p<0.22?'Premier croissant':p<0.28?'Premier quartier':p<0.47?'Lune gibbeuse croissante':p<0.53?'Pleine lune':p<0.72?'Lune gibbeuse décroissante':p<0.78?'Dernier quartier':'Dernier croissant';
+function moonSvg(p,s){s=s||28;const r=s/2-1,c=s/2;const k=Math.cos(2*Math.PI*p);const right=p<0.5;const rx=Math.abs(k)*r;
+ const lit=`M${c},${c-r} A${r},${r} 0 0 ${right?1:0} ${c},${c+r} A${rx},${r} 0 0 ${(k>0)===right?0:1} ${c},${c-r}Z`;
+ return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}"><circle cx="${c}" cy="${c}" r="${r}" fill="#1e2a44"/><path d="${lit}" fill="#f6e7a6"/><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#0003"/></svg>`;}
+/* espèces : poids des facteurs, préférence de marée, nuit, saison (mois 1-12) */
+const FSP={
+ gen:{n:'Toutes espèces',w:{sol:.3,tide:.4,light:.3},night:.6,season:[1,1,1,1,1,1,1,1,1,1,1,1]},
+ maq:{n:'Maquereau',w:{sol:.2,tide:.4,light:.4},night:.25,season:[0,0,0,.2,.6,1,1,1,1,.5,.2,0],note:'Bancs près de la surface, surtout de juin à septembre, à l\'aube et au crépuscule, quand le courant porte.'},
+ bar:{n:'Bar',w:{sol:.25,tide:.45,light:.3},night:.9,rise:.25,season:[.4,.3,.4,.6,.9,1,1,1,1,1,.8,.6],note:'Marée montante et premières heures du jusant, eau agitée, aube, crépuscule et nuit. 2 par jour, 42 cm minimum.'},
+ lieu:{n:'Lieu jaune',w:{sol:.3,tide:.5,light:.2},night:.6,season:[0,0,0,0,.8,1,1,1,1,1,.9,.7],note:'Tombants rocheux et épaves, quand le courant est établi. Fermé du 1er janvier au 30 avril.'},
+ dor:{n:'Dorade grise',w:{sol:.4,tide:.35,light:.25},night:.4,season:[0,0,0,.3,.9,1,1,1,.9,.5,.1,0],note:'Fonds de roche et de sable, de mai à septembre, en début de marée montante.'},
+ seiche:{n:'Seiche / calamar',w:{sol:.3,tide:.2,light:.5},night:.9,season:[.3,.4,.8,1,1,.8,.4,.3,.5,.8,.9,.6],note:'Au leurre (turlutte) au crépuscule et de nuit, eau claire et calme.'}};
+let FSPK='gen';
+const FWX={};
+async function fishWx(ll){const k=ll.map(x=>x.toFixed(2)).join(',');const c=FWX[k]||LS.get('nav_fwx_'+k,null);if(c&&Date.now()-c.at<3*36e5){FWX[k]=c;return c;}
+ try{const j=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${ll[0].toFixed(3)}&longitude=${ll[1].toFixed(3)}&hourly=pressure_msl,wind_speed_10m,wind_gusts_10m,cloud_cover,weather_code&wind_speed_unit=kn&timeformat=unixtime&forecast_days=8&past_days=1`).then(r=>r.json());
+  const d={at:Date.now(),t:j.hourly.time.map(x=>x*1000),p:j.hourly.pressure_msl,w:j.hourly.wind_speed_10m,g:j.hourly.wind_gusts_10m,cc:j.hourly.cloud_cover};FWX[k]=d;LS.set('nav_fwx_'+k,d);return d;}catch(e){return c||null;}}
+function wxAt(W,t){if(!W)return null;const i=W.t.findIndex(x=>x>t);if(i<=0)return null;const p3=W.p[i-1]-(W.p[Math.max(0,i-4)]);return {w:W.w[i-1],g:W.g[i-1],p:W.p[i-1],dp:p3,cc:W.cc[i-1]};}
+function fishDay(d0,sp,W){const lat=(ST.port&&ST.port.ll||[48.6,-2.82])[0],lng=(ST.port&&ST.port.ll||[48.6,-2.82])[1];const S=FSP[sp];const d1=d0+864e5;
+ const ev=AS.events(d0-3*36e5,d1+3*36e5,lat,lng);const il=AS.illum(d0+12*36e5);
+ const phaseF=0.75+0.25*Math.abs(Math.cos(2*Math.PI*il.phase));
+ const g=(t,c,w)=>Math.exp(-0.5*((t-c)/w)**2);
+ const step=15*6e4,pts=[];let maxFlow=0;const fl=[];
+ for(let t=d0;t<d1;t+=step){const f=Math.abs(tideH(t+6e5)-tideH(t-6e5))/(20/60);fl.push(f);maxFlow=Math.max(maxFlow,f);}
+ let i=0;
+ for(let t=d0;t<d1;t+=step,i++){
+  let sol=0;ev.up.concat(ev.down).forEach(x=>sol=Math.max(sol,g(t,x,50*6e4)));ev.moonrise.concat(ev.moonset).forEach(x=>sol=Math.max(sol,0.65*g(t,x,30*6e4)));
+  sol=Math.min(1,0.15+sol)*phaseF;
+  const up=tideH(t+6e5)>tideH(t-6e5);let tide=0.2+0.8*Math.min(1,fl[i]/(maxFlow||1));if(S.rise&&up)tide=Math.min(1,tide+S.rise);
+  const sa=AS.sunAlt(t,lat,lng);let light;let tw=0;ev.sunrise.concat(ev.sunset).forEach(x=>tw=Math.max(tw,g(t,x,55*6e4)));
+  if(sa<-6)light=S.night;else light=0.55+0.45*tw;light=Math.max(light,tw);
+  let sc=S.w.sol*sol+S.w.tide*tide+S.w.light*light;
+  const wx=wxAt(W,t);let wxf=1;if(wx){if(wx.w>22)wxf*=0.45;else if(wx.w>16)wxf*=0.75;else if(wx.w<3)wxf*=0.92;if(wx.dp<-3)wxf*=0.75;else if(wx.dp<-0.8)wxf*=1.08;else if(wx.dp>2)wxf*=0.9;}
+  sc*=wxf;pts.push({t,sc:Math.max(0,Math.min(1,sc)),sol,tide,light,wx});}
+ const mo=new Date(d0+12*36e5).getMonth();const season=S.season[mo];
+ const sorted=[...pts].sort((a,b)=>b.sc-a.sc);const best=[];for(const p of sorted){if(best.length>=3)break;if(best.every(b=>Math.abs(b.t-p.t)>2*36e5))best.push(p);}
+ const win=best.map(b=>{let a=b.t,z=b.t;const th=b.sc*0.85;while(a-step>=d0&&(pts.find(p=>p.t===a-step)||{sc:0}).sc>=th)a-=step;while(z+step<d1&&(pts.find(p=>p.t===z+step)||{sc:0}).sc>=th)z+=step;return {a,z:z+step,sc:b.sc};}).sort((x,y)=>x.a-y.a).reduce((acc,w)=>{const l=acc[acc.length-1];if(l&&w.a<=l.z){l.z=Math.max(l.z,w.z);l.sc=Math.max(l.sc,w.sc);}else acc.push(w);return acc;},[]);
+ const top=sorted.slice(0,16).reduce((s,p)=>s+p.sc,0)/16;const pms=tideExt(d0,d1).filter(e=>e.pm);const cf=pms.length?Math.max(...pms.map(e=>tideCoef(e.h))):60;const coefF=0.85+0.3*Math.max(0,Math.min(1,(cf-40)/60));
+ const rate=Math.min(1,top*coefF*(0.35+0.65*season));
+ const stars=rate>.76?4:rate>.67?3:rate>.56?2:1;
+ return {pts,ev,il,season,stars,rate,win};}
+const starsTxt=n=>'★'.repeat(n)+'☆'.repeat(4-n);
+const scCol=v=>v>.75?'#16a34a':v>.6?'#65a30d':v>.45?'#f59e0b':'#94a3b8';
+let FDAY=0;
+async function showFishFc(){const d0=midnight(Date.now())+FDAY*864e5;const W=await fishWx(ST.port&&ST.port.ll||[48.6,-2.82]);const F=fishDay(d0,FSPK,W);const S=FSP[FSPK];
+ const W1=340,H1=150,P=22;const X=t=>P+(t-d0)/864e5*(W1-P-6);const bw=(W1-P-6)/96;const Y=h=>H1-20-(h/13)*(H1-38);
+ const bars=F.pts.map(p=>`<rect x="${X(p.t)+.3}" y="${H1-20-p.sc*(H1-40)}" width="${bw-.6}" height="${p.sc*(H1-40)}" rx="1" fill="${scCol(p.sc)}" opacity=".85"/>`).join('');
+ let tp='';for(let t=d0;t<=d0+864e5;t+=18e5)tp+=(tp?'L':'M')+X(t).toFixed(1)+','+Y(tideH(t)).toFixed(1);
+ const now=Date.now();const nl=now>=d0&&now<d0+864e5?`<line x1="${X(now)}" x2="${X(now)}" y1="8" y2="${H1-20}" stroke="#ea580c" stroke-width="1.4" stroke-dasharray="3 2"/>`:'';
+ const ic=(arr,ch)=>arr.filter(t=>t>=d0&&t<d0+864e5).map(t=>`<text x="${X(t)}" y="12" font-size="10" text-anchor="middle">${ch}</text>`).join('');
+ const hrs=[0,3,6,9,12,15,18,21,24].map(h=>`<text x="${X(d0+h*36e5)}" y="${H1-6}" font-size="8" text-anchor="middle" fill="var(--mut)">${h}h</text>`).join('');
+ const svg=`<svg viewBox="0 0 ${W1} ${H1}" style="width:100%">${bars}<path d="${tp}" fill="none" stroke="#0e7c86" stroke-width="1.6" opacity=".9"/>${ic(F.ev.up,'🌙')}${ic(F.ev.down,'🌙')}${ic(F.ev.sunrise,'🌅')}${ic(F.ev.sunset,'🌇')}${nl}${hrs}</svg>`;
+ const inDay=a=>a.filter(t=>t>=d0&&t<d0+864e5).map(thm).join(', ')||'–';
+ const wk=[];for(let k=0;k<7;k++){const dd=midnight(Date.now())+k*864e5;const f=fishDay(dd,FSPK,W);wk.push(`<button class="fwk ${k===FDAY?'on':''}" data-fd="${k}"><small>${new Date(dd).toLocaleDateString('fr-FR',{weekday:'short'})}</small><b>${new Date(dd).getDate()}</b>${moonSvg(f.il.phase,16)}<i style="color:${scCol(f.rate)}">${'★'.repeat(f.stars)}</i></button>`);}
+ const ex=tideExt(d0,d0+864e5);
+ const wxNow=F.pts.map(p=>p.wx).filter(Boolean);const wmax=wxNow.length?Math.max(...wxNow.map(w=>w.w)):null;
+ openModal(`<h3>🎯 Prévisions de pêche</h3><div class="chips" id="fsp" style="margin:6px 0">${Object.entries(FSP).map(([k,v])=>`<button data-sp="${k}" class="${k===FSPK?'on':''}">${v.n}</button>`).join('')}</div>
+ <div class="fweek">${wk.join('')}</div>
+ <div class="fhead"><div><div class="fst" style="color:${scCol(F.rate)}">${starsTxt(F.stars)}</div><div class="muted" style="text-transform:capitalize">${new Date(d0).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</div></div><div style="display:flex;align-items:center;gap:8px">${moonSvg(F.il.phase,34)}<div style="font-size:12px"><b>${MOONTXT(F.il.phase)}</b><br>${Math.round(F.il.frac*100)} % éclairée</div></div></div>
+ ${F.season<.3&&FSPK!=='gen'?`<div class="warn">${esc(S.n)} : peu présent en cette saison${FSPK==='lieu'&&new Date(d0).getMonth()<4?' (et pêche fermée jusqu\'au 30 avril)':''}.</div>`:''}
+ <h4 class="fh">Meilleurs moments</h4><div class="fbest">${F.win.map(w=>`<div style="border-color:${scCol(w.sc)}"><b>${thm(w.a)} – ${thm(w.z)}</b><small>${Math.round(w.sc*100)} %</small></div>`).join('')}</div>
+ <h4 class="fh">Activité heure par heure</h4>${svg}
+ <div class="fleg"><span><i style="background:#16a34a"></i>très bonne</span><span><i style="background:#f59e0b"></i>moyenne</span><span><i style="background:#94a3b8"></i>faible</span><span><i style="background:#0e7c86;height:2px"></i>marée</span><span>🌙 passage de la lune (période majeure)</span><span>🌅🌇 lever / coucher du soleil</span></div>
+ <div class="fgrid"><div>🌅 Soleil<br><b>${inDay(F.ev.sunrise)} → ${inDay(F.ev.sunset)}</b></div><div>🌙 Lune<br><b>${inDay(F.ev.moonrise)} → ${inDay(F.ev.moonset)}</b></div>
+ <div>🌊 Marée<br><b>${ex.filter(e=>e.pm).map(e=>'PM '+thm(e.t)+' (coef ≈ '+tideCoef(e.h)+')').join('<br>')||'–'}</b></div><div>💨 Vent<br><b>${wmax!=null?'jusqu\'à '+Math.round(wmax)+' nd':'–'}</b>${wmax!=null&&wmax>20?'<br><small style="color:var(--bad,#b91c1c)">Trop fort pour sortir</small>':''}</div></div>
+ ${S.note?`<p style="font-size:13px;margin:10px 0 0">🐟 ${esc(S.note)}</p>`:''}
+ <p class="muted" style="font-size:11px;margin-top:10px">Indice calculé par l'appli : périodes solunaires (passages et lever/coucher de la lune), phase lunaire, force du courant de marée, aube et crépuscule, vent et évolution de la pression. C'est une tendance, pas une garantie.</p>
+ <div class="bar"><span class="sp"></span><button data-close>Fermer</button></div>`);
+ $('#fsp').onclick=e=>{const b=e.target.closest('[data-sp]');if(b){FSPK=b.dataset.sp;showFishFc();}};
+ $('#msheet').querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{FDAY=+b.dataset.fd;showFishFc();});}
+function fishTodayHtml(){const d0=midnight(Date.now());const k=(ST.port&&ST.port.ll||[48.6,-2.82]).map(x=>x.toFixed(2)).join(',');const W=FWX[k]||LS.get('nav_fwx_'+k,null);const F=fishDay(d0,FSPK,W);const nxt=F.win.find(w=>w.z>Date.now());
+ return `<button class="fcard" id="fcOpen"><div style="display:flex;align-items:center;gap:10px">${moonSvg(F.il.phase,36)}<div style="flex:1;text-align:left"><b>🎯 Prévisions de pêche</b><div class="muted" style="font-size:12px">${esc(FSP[FSPK].n)} · aujourd'hui</div></div><div class="fst" style="color:${scCol(F.rate)}">${starsTxt(F.stars)}</div></div>
+ <div style="text-align:left;font-size:13px;margin-top:6px">${nxt?`Prochain bon moment : <b>${thm(nxt.a)} – ${thm(nxt.z)}</b>`:'Meilleurs moments passés, regarde demain.'}</div></button>`;}
+function condNow(t){const il=AS.illum(t);const h=tideH(t),up=tideH(t+6e5)>h;const ex=tideExt(t-8*36e5,t+8*36e5);const pm=ex.filter(e=>e.pm).sort((a,b)=>Math.abs(a.t-t)-Math.abs(b.t-t))[0];
+ return {h:+h.toFixed(2),up,coef:pm?tideCoef(pm.h):null,dPM:pm?Math.round((t-pm.t)/36e5*10)/10:null,moon:+il.phase.toFixed(3)};}
+function condTxt(c){if(!c)return '';const d=c.dPM;return `${moonSvg(c.moon,14)} ${MOONTXT(c.moon)} · marée ${c.up?'montante':'descendante'} ${String(c.h).replace('.',',')} m${d!=null?` (PM ${d>=0?'+':''}${String(d).replace('.',',')} h)`:''}${c.coef?' · coef ≈ '+c.coef:''}`;}
+
+function fishStatsHtml(){const C=CATCH.filter(c=>c.cond);if(C.length<3)return '';const n=x=>x.reduce((a,c)=>a+catTot(c),0);const T=n(C)||1;
+ const up=n(C.filter(c=>c.cond.up)),nearPM=n(C.filter(c=>c.cond.dPM!=null&&Math.abs(c.cond.dPM)<=2)),big=n(C.filter(c=>(c.cond.coef||0)>=70));
+ const ph=[0,0,0,0];C.forEach(c=>{const p=c.cond.moon;ph[p<.125||p>=.875?0:p<.375?1:p<.625?2:3]+=catTot(c);});const lab=['nouvelle lune','premier quartier','pleine lune','dernier quartier'];const bp=ph.indexOf(Math.max(...ph));
+ const hrs=new Array(24).fill(0);C.forEach(c=>hrs[new Date(c.t).getHours()]+=catTot(c));let bh=0,bv=-1;for(let h=0;h<24;h++){const v=hrs[h]+(hrs[(h+1)%24]||0);if(v>bv){bv=v;bh=h;}}
+ const pc=x=>Math.round(100*x/T)+' %';
+ return `<h3>Tes conditions gagnantes</h3><div class="card fstat"><div><b>${pc(up)}</b><small>marée montante</small></div><div><b>${pc(nearPM)}</b><small>± 2 h de la PM</small></div><div><b>${pc(big)}</b><small>coef ≥ 70</small></div><div><b>${bh}h–${(bh+2)%24}h</b><small>meilleur créneau</small></div><div style="grid-column:1/-1"><small>Phase lunaire la plus productive : <strong>${lab[bp]}</strong> · calculé sur ${C.length} sorties notées</small></div></div>`;}
 /* ===== démarrage ===== */
 (async()=>{try{await IDB.open();}catch(e){toast('Stockage local indisponible.');}
  const pend=LS.get('nav_rec',null);if(pend&&pend.pts&&pend.pts.length>1&&IDB.db){pend.fin=pend.pts[pend.pts.length-1][2];await IDB.put('tracks',pend);localStorage.removeItem('nav_rec');toast('Trace interrompue récupérée.');}
