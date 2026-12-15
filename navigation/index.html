@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<link rel="preconnect" href="https://services.data.shom.fr" crossorigin><link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin><link rel="preconnect" href="https://data.geopf.fr" crossorigin><link rel="preconnect" href="https://ows.emodnet-bathymetry.eu" crossorigin><link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -156,7 +157,7 @@ body.full #tideChip{top:calc(66px + env(safe-area-inset-top))}
 <div class="fab" id="fabL"><button id="bFollow" title="Suivre ma position"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button id="bOrient" title="Orientation (touche pour remettre le nord)">N↑</button><button id="bFull" title="Carte plein écran" aria-label="Carte plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><a id="bCarnet" href="https://stephane19691969.github.io/meetai/carnet/" target="_blank" rel="noopener" title="Carnet d'entretien" aria-label="Carnet d'entretien"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-7"/><path d="M20 4v14h-7"/></svg></a><button id="bZin" style="font-size:22px">+</button><button id="bZout" style="font-size:22px">−</button></div>
 <div class="fab" id="fabR"><button id="mob">MOB</button><button id="bMark" title="Marque ou photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></button><button id="bPeche" title="Noter ma pêche" aria-label="Noter ma pêche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c3-4.5 9-6 14-2l5-3-1.5 5 1.5 5-5-3c-5 4-11 2.5-14-2z"/><circle cx="6.5" cy="11.3" r=".9" fill="currentColor"/></svg></button><button id="bRec" title="Enregistrer la trace">●</button></div>
 <div id="scaleTxt"></div>
-<button id="tideChip" title="Marée à Binic"></button>
+<button id="tideChip" title="Marée"></button>
 <div id="sheet"><div id="grab"><i></i></div>
 <div id="tabs"><button data-t="nav" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 19-7-4-7 4z"/></svg><span>Navigation</span></button><button data-t="carte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Carte</span></button><button data-t="route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></svg><span>Itinéraire</span></button><button data-t="meteo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg><span>Météo</span></button><button data-t="traces"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19c3-6 5 2 8-4s5-2 8-8"/><circle cx="4" cy="19" r="1.5"/><circle cx="20" cy="7" r="1.5"/></svg><span>Pêche</span></button><button data-t="regl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Réglages</span></button></div>
 <div id="panel"></div></div>
@@ -192,18 +193,19 @@ const IDB={db:null,open(){return new Promise((ok,ko)=>{const r=indexedDB.open('n
  del(s,k){return new Promise(ok=>{const q=IDB.tx(s,'readwrite').delete(k);q.onsuccess=()=>ok();q.onerror=()=>ok();});}};
 
 /* ===== réglages ===== */
-const DEF={port:{nom:'Binic',ll:[48.6012,-2.8247]},nom:'Mael',tirant:0.6,marge:0.5,hauteurEau:0,reservoir:60,carbu:60,facteur:1,vitesse:18,
+const DEF={port:{nom:'Saint-Quay-Portrieux (Port d\'Armor)',ll:[48.6475,-2.8200]},nom:'Mael',tirant:0.6,marge:0.5,hauteurEau:0,reservoir:60,carbu:60,facteur:1,vitesse:18,
  courbe:[[0,0.8],[3,1.5],[5,2.5],[7,5],[10,9],[14,10],[18,11.5],[22,14],[25,17],[28,19]],
  couches:{litto:true,ndf:false,delmar:true,balisageDet:true,balisage:false,profondeurs:false,relief:false,isobathes:true,peche:true,satellite:false},night:false,easy:false,orient:'north',center:[48.56,-2.74],zoom:11};
-const ST=Object.assign({},DEF,LS.get('nav_st',{}));if(ST.couches&&ST.couches.peche===undefined)ST.couches.peche=true;ST.couches=Object.assign({},DEF.couches,ST.couches||{});if(ST.couches.balisageDet===undefined)ST.couches.balisageDet=true;if(ST.couches.delmar===undefined)ST.couches.delmar=true;if(ST.couches.litto===undefined)ST.couches.litto=true;if(ST.couches.ndf===undefined)ST.couches.ndf=false;if(!ST.couches.fond)ST.couches.fond=ST.couches.satellite?'sat':'osm';if(!ST.port)ST.port=DEF.port;if(!LS.get('nav_v3',false)){ST.center=ST.port.ll.slice();ST.zoom=13;LS.set('nav_v3',true);}if(!LS.get('nav_v2',false)){ST.couches.balisageDet=true;ST.couches.balisage=false;LS.set('nav_v2',true);}
+const ST=Object.assign({},DEF,LS.get('nav_st',{}));if(!ST.portV2){if(!ST.port||/binic/i.test(ST.port.nom||''))ST.port=DEF.port;ST.portV2=1;try{LS.set('nav_st',ST);}catch(e){}}if(ST.couches&&ST.couches.peche===undefined)ST.couches.peche=true;ST.couches=Object.assign({},DEF.couches,ST.couches||{});if(ST.couches.balisageDet===undefined)ST.couches.balisageDet=true;if(ST.couches.delmar===undefined)ST.couches.delmar=true;if(ST.couches.litto===undefined)ST.couches.litto=true;if(ST.couches.ndf===undefined)ST.couches.ndf=false;if(!ST.couches.fond)ST.couches.fond=ST.couches.satellite?'sat':'osm';if(!ST.port)ST.port=DEF.port;if(!LS.get('nav_v3',false)){ST.center=ST.port.ll.slice();ST.zoom=13;LS.set('nav_v3',true);}if(!LS.get('nav_v2',false)){ST.couches.balisageDet=true;ST.couches.balisage=false;LS.set('nav_v2',true);}
 const saveST=()=>LS.set('nav_st',ST);
 function lph(kn){const c=ST.courbe;if(!(kn>0.3))return 0;if(kn>=c[c.length-1][0])return c[c.length-1][1]*ST.facteur;for(let i=1;i<c.length;i++)if(kn<=c[i][0]){const a=c[i-1],b=c[i],f=(kn-a[0])/(b[0]-a[0]);return (a[1]+(b[1]-a[1])*f)*ST.facteur;}return 0;}
 document.body.classList.toggle('night',ST.night);document.body.classList.toggle('easy',ST.easy);
 
 /* ===== carte ===== */
-const map=L.map('map',{zoomControl:false,attributionControl:true,rotate:!!L.Map.prototype.setBearing,touchRotate:!!L.Map.prototype.setBearing,rotateControl:false,bearing:0}).setView(ST.center,ST.zoom);
+const map=L.map('map',{zoomControl:false,preferCanvas:true,zoomSnap:0.5,wheelPxPerZoomLevel:90,attributionControl:true,rotate:!!L.Map.prototype.setBearing,touchRotate:!!L.Map.prototype.setBearing,rotateControl:false,bearing:0}).setView(ST.center,ST.zoom);
 map.attributionControl.setPrefix(false);
-const tsz=()=>ST.easy?{tileSize:512,zoomOffset:-1}:{};
+const PERF={updateWhenIdle:false,updateWhenZooming:false,keepBuffer:4,crossOrigin:false};
+const tsz=()=>Object.assign({},PERF,ST.easy?{tileSize:512,zoomOffset:-1}:{});
 let base,sat,oceanL,ignL,orthoL,littoL,ndfL,seamark,depthL,reliefL,isoL,delmarL;
 function buildLayers(){[base,sat,oceanL,ignL,orthoL,littoL,ndfL,seamark,depthL,reliefL,isoL,delmarL].forEach(l=>l&&map.removeLayer(l));
  base=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap',...tsz()});
@@ -211,12 +213,12 @@ function buildLayers(){[base,sat,oceanL,ignL,orthoL,littoL,ndfL,seamark,depthL,r
  oceanL=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:13,attribution:'Fond océan © Esri, GEBCO, NOAA',...tsz()});
  const geopf=(layer,fmt)=>L.tileLayer(`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${layer}&STYLE=normal&TILEMATRIXSET=PM&FORMAT=${fmt}&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`,{maxZoom:19,attribution:'© IGN (Licence Ouverte)',...tsz()});
  ignL=geopf('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','image/png');orthoL=geopf('ORTHOIMAGERY.ORTHOPHOTOS','image/jpeg');
- seamark=L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',{maxZoom:18,attribution:'Balisage © OpenSeaMap',...tsz()});
- const wms=(layers,op)=>L.tileLayer.wms('https://ows.emodnet-bathymetry.eu/wms',{layers,format:'image/png',transparent:true,opacity:op,attribution:'Bathymétrie © EMODnet'});
- const shomW=(layer,o)=>L.tileLayer(`https://services.data.shom.fr/INSPIRE/wmts?service=WMTS&request=GetTile&version=1.0.0&layer=${layer}&style=normal&tilematrixset=3857&format=image/png&tilematrix={z}&tilecol={x}&tilerow={y}`,{maxZoom:19,...o});
- littoL=shomW('LITTO3D_BZH_2018_2021_PYR_3857_WMTS',{maxNativeZoom:18,opacity:.75,attribution:'Litto3D® © Shom-IGN 2024 (Licence Ouverte)'});
- ndfL=shomW('NDF_PYR-PNG_WLD_3857_WMTS',{maxNativeZoom:15,opacity:.6,attribution:'Natures de fonds © Shom'});
- delmarL=L.tileLayer('https://services.data.shom.fr/INSPIRE/wmts?service=WMTS&request=GetTile&version=1.0.0&layer=DELMAR_PYR_PNG_WLD_3857_WMTS&style=normal&tilematrixset=3857&format=image/png&tilematrix={z}&tilecol={x}&tilerow={y}',{maxZoom:18,maxNativeZoom:16,opacity:.85,attribution:'Délimitations maritimes © Shom (Licence Ouverte)'});
+ seamark=L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',{maxZoom:18,minZoom:9,attribution:'Balisage © OpenSeaMap',...tsz()});
+ const wms=(layers,op)=>L.tileLayer.wms('https://ows.emodnet-bathymetry.eu/wms',{layers,format:'image/png',transparent:true,opacity:op,tileSize:512,attribution:'Bathymétrie © EMODnet',...PERF});
+ const shomW=(layer,o)=>L.tileLayer(`https://services.data.shom.fr/INSPIRE/wmts?service=WMTS&request=GetTile&version=1.0.0&layer=${layer}&style=normal&tilematrixset=3857&format=image/png&tilematrix={z}&tilecol={x}&tilerow={y}`,{maxZoom:19,...PERF,...o});
+ littoL=shomW('LITTO3D_BZH_2018_2021_PYR_3857_WMTS',{maxNativeZoom:18,minZoom:10,opacity:.75,attribution:'Litto3D® © Shom-IGN 2024 (Licence Ouverte)'});
+ ndfL=shomW('NDF_PYR-PNG_WLD_3857_WMTS',{maxNativeZoom:15,minZoom:8,opacity:.6,attribution:'Natures de fonds © Shom'});
+ delmarL=L.tileLayer('https://services.data.shom.fr/INSPIRE/wmts?service=WMTS&request=GetTile&version=1.0.0&layer=DELMAR_PYR_PNG_WLD_3857_WMTS&style=normal&tilematrixset=3857&format=image/png&tilematrix={z}&tilecol={x}&tilerow={y}',{maxZoom:18,maxNativeZoom:16,opacity:.85,...PERF,attribution:'Délimitations maritimes © Shom (Licence Ouverte)'});
  depthL=wms('emodnet:mean_multicolour',0.55);reliefL=wms('emodnet:mean_atlas_land',0.6);isoL=wms('emodnet:contours',0.9);
  ({osm:base,sat,ocean:oceanL,ign:ignL,ortho:orthoL}[ST.couches.fond]||base).addTo(map);if(ST.couches.relief)reliefL.addTo(map);if(ST.couches.ndf)ndfL.addTo(map);if(ST.couches.litto)littoL.addTo(map);if(ST.couches.profondeurs)depthL.addTo(map);if(ST.couches.isobathes)isoL.addTo(map);if(ST.couches.delmar)delmarL.addTo(map);if(ST.couches.balisage)seamark.addTo(map);}
 buildLayers();
@@ -267,14 +269,17 @@ async function smFetchCell(key){if(SM.cells.has(key)||SM.loading.has(key))return
   if(rec){SM.cells.set(key,rec.els);smDraw();}}
  finally{SM.loading.delete(key);}}
 const SM_MINOR=/mooring|small_craft|notice|pile|platform|bridge|restricted/;
-function smDraw(){SM.layer.clearLayers();if(!ST.couches.balisageDet||map.getZoom()<SM.MINZ)return;const b=map.getBounds().pad(0.2);const z=map.getZoom();let n=0;
- for(const els of SM.cells.values())for(const e of els){if(!b.contains([e.lat,e.lon]))continue;const ty=e.tags['seamark:type']||'';if(z<14&&SM_MINOR.test(ty))continue;if(++n>1500)return;
+function smDraw(){if(!ST.couches.balisageDet||map.getZoom()<SM.MINZ){SM.layer.clearLayers();SM.mk=new Map();return;}SM.mk=SM.mk||new Map();
+ const b=map.getBounds().pad(0.25);const z=map.getZoom();const want=new Set();let n=0;
+ for(const els of SM.cells.values())for(const e of els){if(n>=900)break;if(!b.contains([e.lat,e.lon]))continue;const ty=e.tags['seamark:type']||'';if(z<14&&SM_MINOR.test(ty))continue;n++;
+  const key=(e.id||'')+':'+e.lat+':'+e.lon+(ST.easy?'E':'');want.add(key);if(SM.mk.has(key))continue;
   const html=smSvg(e.tags);const m=html.match(/width="([\d.]+)" height="([\d.]+)"/);const W=+m[1],H=+m[2];const anchor=/^(buoy_|beacon_)/.test(ty)?[W*0.43,H*0.92]:[W/2,H*0.75];
-  L.marker([e.lat,e.lon],{icon:L.divIcon({className:'',html,iconSize:[W,H],iconAnchor:anchor,popupAnchor:[0,-H*0.6]}),keyboard:false}).bindPopup(()=>smPopup(e.tags)).addTo(SM.layer);}}
+  const mk=L.marker([e.lat,e.lon],{icon:L.divIcon({className:'',html,iconSize:[W,H],iconAnchor:anchor,popupAnchor:[0,-H*0.6]}),keyboard:false}).bindPopup(()=>smPopup(e.tags));SM.mk.set(key,mk);mk.addTo(SM.layer);}
+ for(const [k,mk] of SM.mk)if(!want.has(k)){SM.layer.removeLayer(mk);SM.mk.delete(k);}}
 function smUpdate(){if(!ST.couches.balisageDet){SM.layer.remove();return;}if(!map.hasLayer(SM.layer))SM.layer.addTo(map);
- if(map.getZoom()<SM.MINZ){SM.layer.clearLayers();return;}const b=map.getBounds();const C=SM.CELL;
+ if(map.getZoom()<SM.MINZ){SM.layer.clearLayers();SM.mk=new Map();return;}const b=map.getBounds();const C=SM.CELL;
  for(let i=Math.floor(b.getSouth()/C);i<=Math.floor(b.getNorth()/C);i++)for(let j=Math.floor(b.getWest()/C);j<=Math.floor(b.getEast()/C);j++)smFetchCell(i+':'+j);smDraw();}
-map.on('moveend zoomend',()=>{clearTimeout(SM.t);SM.t=setTimeout(smUpdate,350);});
+map.on('moveend zoomend',()=>{clearTimeout(SM.t);SM.t=setTimeout(()=>(window.requestIdleCallback||setTimeout)(smUpdate),250);});
 
 map.on('moveend',()=>{const c=map.getCenter();ST.center=[c.lat,c.lng];ST.zoom=map.getZoom();saveST();scaleTxt();});
 function scaleTxt(){const b=map.getBounds();const w=dist([b.getSouth(),b.getWest()],[b.getSouth(),b.getEast()]);$('#scaleTxt').textContent=`Largeur affichée ≈ ${w<10?f1(w):f0(w)} milles`;}
@@ -367,12 +372,13 @@ function renderCarte(){const C=ST.couches;const ck=(k,t,d)=>`<label class="c"><i
  <label class="c"><input type="checkbox" id="cEasy" ${ST.easy?'checked':''}><span class="t">Grand affichage<small>Textes, symboles et balisage agrandis</small></span></label>
  <div style="padding:8px 0;border-top:1px solid var(--line)">Orientation<div class="seg" style="margin-top:6px"><button data-o="north" class="${ST.orient==='north'?'on':''}">Nord en haut</button><button data-o="course" class="${ST.orient==='course'?'on':''}">Route en haut</button></div></div></div>
  <h3>Carte marine officielle</h3><div class="card"><div class="muted" style="margin-bottom:8px">Consulte gratuitement les cartes marines du Shom (couche « Assemblage des cartes marines ») sur leur site. Leur affichage dans cette appli demande une licence Shom.</div><div class="bar" style="margin:0"><a href="https://data.shom.fr/" target="_blank" rel="noopener" style="flex:1"><button class="pri" style="width:100%">Ouvrir data.shom.fr</button></a><a href="https://maree.shom.fr/" target="_blank" rel="noopener" style="flex:1"><button style="width:100%">Marées Shom</button></a></div></div>
- <h3>Hors réseau</h3><div class="card"><div class="muted">L'appli fonctionne sans réseau une fois ouverte une première fois. Les morceaux de carte que tu as affichés restent en mémoire : avant de partir, parcours ta zone de navigation avec du réseau, à plusieurs niveaux de zoom.</div><div class="muted" id="cacheInfo" style="margin-top:6px"></div></div>
+ <h3>Affichage rapide et hors réseau</h3><div class="card"><div class="muted">Télécharge à l'avance les cartes autour de ton port d'attache (environ 12 km, zooms 9 à 15) : elles s'affichent ensuite instantanément, même sans réseau. À faire en wifi.</div><button class="pri" id="preDl" style="width:100%;margin-top:8px">⬇️ Préparer les cartes autour de ${esc(ST.port.nom)}</button><div id="preMsg" class="muted" style="margin-top:6px"></div><div class="muted" id="cacheInfo" style="margin-top:6px"></div></div>
  <h3>Profondeur en un point</h3><div class="card"><div class="muted">Appui long sur la carte pour connaître la profondeur estimée (EMODnet + hauteur d'eau réglée), comparée à ton tirant d'eau.</div></div>
  <h3>Marques et photos</h3><div class="card" id="mkList"></div>
  <p class="muted">Données ouvertes : OpenStreetMap, OpenSeaMap, EMODnet. Moins précises que les cartes officielles du SHOM, elles ne doivent pas servir seules à la navigation.</p>`;
  $('#panel').querySelectorAll('[name=fond]').forEach(i=>i.onchange=()=>{ST.couches.fond=i.value;saveST();buildLayers();});
  $('#panel').querySelectorAll('[data-c]').forEach(i=>i.onchange=()=>{ST.couches[i.dataset.c]=i.checked;saveST();if(i.dataset.c==='balisageDet')smUpdate();else if(i.dataset.c==='peche')drawPeche();else buildLayers();});
+ $('#preDl').onclick=preload;
  $('#cNight').onchange=e=>{ST.night=e.target.checked;saveST();document.body.classList.toggle('night',ST.night);};
  $('#cEasy').onchange=e=>{ST.easy=e.target.checked;saveST();document.body.classList.toggle('easy',ST.easy);buildLayers();drawMarks();smDraw();};
  $('#panel').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ST.orient=b.dataset.o;saveST();applyOrient();renderCarte();});
@@ -410,7 +416,7 @@ function drawPeche(){pecheL.clearLayers();const on=ST.couches.peche!==false;if(!
  PECHE.forEach(p=>{if(p.t==='maq')L.circle(p.ll,{radius:p.r,color:'#0b4f8a',weight:1.5,dashArray:'5 5',fillColor:'#7fb6d9',fillOpacity:.12,interactive:false}).addTo(pecheL);
   L.marker(p.ll,{zIndexOffset:300,icon:L.divIcon({className:'',iconSize:[z,z],iconAnchor:[z/2,z/2],popupAnchor:[0,-z/2],html:p.t==='casier'?ICO_CASIER:ICO_MAQ})}).bindPopup(`<b>${p.t==='casier'?'Casiers':'Maquereau'} · ${esc(p.n)}</b><br><small>${pos2(p.ll)}</small><br>${esc(p.d)}${p.t==='casier'?REG_CASIER:REG_MAQ}<br><small style="color:#a33"><i>Spot indicatif, à vérifier sur la carte officielle et sur place. Ne pas utiliser pour naviguer.</i></small>`,{maxWidth:280}).addTo(pecheL);});}
 function drawPort(){portL.clearLayers();if(!ST.port||!ST.port.ll)return;const z=ST.easy?40:32;
- L.marker(ST.port.ll,{zIndexOffset:500,icon:L.divIcon({className:'',iconSize:[z,z],iconAnchor:[z/2,z/2],html:`<svg width="${z}" height="${z}" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#fff" stroke="#0f2a5c" stroke-width="3"/><g stroke="#0f2a5c" stroke-width="2.4" fill="none" stroke-linecap="round"><circle cx="16" cy="9" r="2.2"/><path d="M16 11.5 V24 M11 15 H21 M9 20 Q10 25 16 25 Q22 25 23 20"/></g></svg>`})}).addTo(portL).bindPopup(()=>{const d=document.createElement('div');d.innerHTML=`<b>⚓ ${esc(ST.port.nom)}</b><br><small>Port d'attache · ${pos2(ST.port.ll)}</small>${/binic/i.test(ST.port.nom)?(()=>{const T=tideNow();return `<div style="margin-top:6px">🌊 ${mf(T.h)} m ${T.up?'↗':'↘'} · ${T.gate.open?`<b style="color:#16a34a">porte ouverte jusqu'à ≈ ${thm(T.gate.until)}</b>`:T.gate.next?`porte : ouverture ≈ <b>${thm(T.gate.next)}</b>`:'porte : pas d\'ouverture prochaine'}</div>`;})():''}<br><button class="sm" data-tides style="margin-top:6px">Marées et porte</button> <button class="sm" data-chg style="margin-top:6px">Changer le port d'attache</button>`;d.querySelector('[data-chg]').onclick=()=>{map.closePopup();setTab('regl');};d.querySelector('[data-tides]').onclick=()=>{map.closePopup();TIDE_DAY=0;showTides();};return d;});}
+ L.marker(ST.port.ll,{zIndexOffset:500,icon:L.divIcon({className:'',iconSize:[z,z],iconAnchor:[z/2,z/2],html:`<svg width="${z}" height="${z}" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#fff" stroke="#0f2a5c" stroke-width="3"/><g stroke="#0f2a5c" stroke-width="2.4" fill="none" stroke-linecap="round"><circle cx="16" cy="9" r="2.2"/><path d="M16 11.5 V24 M11 15 H21 M9 20 Q10 25 16 25 Q22 25 23 20"/></g></svg>`})}).addTo(portL).bindPopup(()=>{const d=document.createElement('div');d.innerHTML=`<b>⚓ ${esc(ST.port.nom)}</b><br><small>Port d'attache · ${pos2(ST.port.ll)}</small>${(()=>{const T=tideNow();return `<div style="margin-top:6px">🌊 ${mf(T.h)} m ${T.up?'↗':'↘'}${T.nx?` · ${T.nx.pm?'PM':'BM'} ${thm(T.nx.t)}`:''}</div>`;})()}<br><button class="sm" data-tides style="margin-top:6px">Marées</button> <button class="sm" data-chg style="margin-top:6px">Changer le port d'attache</button>`;d.querySelector('[data-chg]').onclick=()=>{map.closePopup();setTab('regl');};d.querySelector('[data-tides]').onclick=()=>{map.closePopup();TIDE_DAY=0;showTides();};return d;});}
 let PLACEPORT=false;
 function setPort(ll,nom){ST.port={nom:nom||(ST.port&&ST.port.nom)||'Port',ll:[+(+ll[0]).toFixed(5),+(+ll[1]).toFixed(5)]};PLACEPORT=false;saveST();drawPort();map.setView(ST.port.ll,14);toast('Port d\'attache : '+ST.port.nom);if(TAB==='regl')renderRegl();}
 function goPort(){if(!ST.port)return;FOLLOW={pts:[ST.port.ll],i:0,port:true};hud();setTab('nav');toast('Cap sur '+ST.port.nom+'.');}
@@ -766,57 +772,65 @@ function orientLabel(){const b=map.getBearing?map.getBearing():0;if(ST.orient===
 map.on('rotate',orientLabel);
 window.addEventListener('resize',()=>setTimeout(()=>map.invalidateSize(),200));
 const TIDE_K={z0:6.4389,c:[["SA",0.0410686,-0.01138,0.00963,"1"],["SSA",0.0821373,0.01823,0.02369,"1"],["MM",0.5443747,0.04551,0.01798,"1"],["MSF",1.0158958,-0.01483,0.03368,"-m"],["M2",28.9841042,3.00231,1.80584,"m"],["S2",30.0,-1.05723,-0.84255,"1"],["N2",28.4397295,-0.4206,0.47333,"m"],["K2",30.0821373,0.48877,-0.05644,"k2"],["K1",15.0410686,0.02488,0.09378,"k1"],["O1",13.9430356,-0.05761,-0.06453,"o1"],["P1",14.9589314,-0.00738,0.03144,"1"],["Q1",13.3986609,0.01772,-0.02037,"o1"],["M4",57.9682084,0.10053,-0.1037,"m2"],["MS4",58.9841042,-0.0613,-0.0135,"m"],["MN4",57.4238337,-0.01289,0.03,"m2"],["M6",86.9523127,0.03412,-0.15333,"m3"],["2MS6",87.9682084,-0.02991,0.0886,"m2"],["2N2",27.8953548,-0.0458,-0.03011,"m"],["NU2",28.5125831,0.0018,0.08459,"m"],["L2",29.5284789,0.04345,0.07523,"m"],["MU2",27.9682084,-0.14383,-0.24896,"m"],["LAM2",29.4556253,0.00085,0.05097,"m"],["2SM2",31.0158958,-0.09264,-0.01856,"-m"],["M3",43.4761563,-0.01435,0.01581,"m15"],["MK3",44.0251729,0.0013,0.0076,"mk1"],["S4",60.0,-0.00409,0.01829,"1"],["MSN6",87.4238337,-0.02076,0.01338,"m2"],["2MN6",86.407938,0.05685,-0.02812,"m3"],["M8",115.9364166,-0.02153,0.00921,"m4"],["MKS2",29.0662415,0.02047,-0.04538,"mk2"]]};
-/* Prédiction de marée à Binic : constantes harmoniques ajustées sur l'annuaire (hauteurs / zéro hydrographique) */
+/* Prédiction de marée (constantes ajustées sur l'annuaire de Binic, décalées pour Saint-Quay-Portrieux) (hauteurs / zéro hydrographique) */
 const TEP=Date.UTC(2000,0,1);
 function tNod(t){const T=(t-Date.UTC(1900,0,1))/864e5/36525;const N=((259.157-19328.186*T)%360)*Math.PI/180,c=Math.cos,s=Math.sin;
  const fM=1.0004-0.0373*c(N)+0.0002*c(2*N),uM=-2.14*s(N),fK1=1.006+0.115*c(N)-0.009*c(2*N),uK1=-8.86*s(N)+0.68*s(2*N),fO=1.0089+0.1871*c(N)-0.0147*c(2*N),uO=10.80*s(N)-1.34*s(2*N),fK2=1.0241+0.2863*c(N)+0.0083*c(2*N),uK2=-17.74*s(N)+0.68*s(2*N);
  return {'1':[1,0],m:[fM,uM],'-m':[fM,-uM],m2:[fM*fM,2*uM],m3:[fM**3,3*uM],m4:[fM**4,4*uM],m15:[fM**1.5,1.5*uM],k1:[fK1,uK1],o1:[fO,uO],k2:[fK2,uK2],mk1:[fM*fK1,uM+uK1],mk2:[fM*fK2,uM+uK2]};}
 let _tn=null,_tnT=0;
-function tideH(t){if(!_tn||Math.abs(t-_tnT)>864e5*10){_tn=tNod(t);_tnT=t;}const h=(t-TEP)/36e5;let z=TIDE_K.z0;
+const TIDE_DT=8*6e4;
+function tideH(t){t-=TIDE_DT;if(!_tn||Math.abs(t-_tnT)>864e5*10){_tn=tNod(t);_tnT=t;}const h=(t-TEP)/36e5;let z=TIDE_K.z0;
  for(const [k,w,a,b,n] of TIDE_K.c){const [f,u]=_tn[n];const ang=(w*h+u)*Math.PI/180;z+=f*(a*Math.cos(ang)+b*Math.sin(ang));}return z;}
 function tideExt(t0,t1){const out=[],st=6e5;let p=tideH(t0-st),c=tideH(t0);
  for(let t=t0;t<=t1;t+=st){const n=tideH(t+st);if((c>p&&c>=n)||(c<p&&c<=n)){const den=p-2*c+n;const dt=den?0.5*(p-n)/den:0;const tt=t+dt*st;out.push({t:tt,h:tideH(tt),pm:c>p});}p=c;c=n;}return out;}
 function tideCoef(h){return Math.max(20,Math.min(120,Math.round(17.48*h-107.2)));}
 function tideCross(t0,t1,lvl,rising){const st=3e5;let a=tideH(t0);for(let t=t0+st;t<=t1;t+=st){const b=tideH(t);if(rising?(a<lvl&&b>=lvl):(a>lvl&&b<=lvl)){let lo=t-st,hi=t;for(let i=0;i<12;i++){const m=(lo+hi)/2;const v=tideH(m);if(rising?(v<lvl):(v>lvl))lo=m;else hi=m;}return (lo+hi)/2;}a=b;}return null;}
-/* porte du bassin de Binic : ouverture à 8,80 m (montant), fermeture à 9,00 m (descendant) */
-const BINIC_GATE={open:8.8,close:9.0};
-function binicGate(pm){const o=tideCross(pm.t-6*36e5,pm.t,BINIC_GATE.open,true),c=tideCross(pm.t,pm.t+6*36e5,BINIC_GATE.close,false);
- if(pm.h<BINIC_GATE.open)return {no:true};if(pm.h<BINIC_GATE.close+0.05)return {uncertain:true,o,c};return {o,c};}
 
+
+/* ===== pré-chargement des cartes autour du port ===== */
+let PRE=null;
+function preTiles(){const C=ST.couches,ll=ST.port.ll,R=12000;const dLat=R/111320,dLng=R/(111320*Math.cos(ll[0]*Math.PI/180));
+ const tx=(lng,z)=>Math.floor((lng+180)/360*2**z),ty=(lat,z)=>{const r=lat*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z);};
+ const urls=[];const tpl=[];
+ if(C.fond==='ign')tpl.push(['https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',9,15]);
+ if(C.fond==='ortho')tpl.push(['https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/jpeg&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',9,15]);
+ const sh=l=>`https://services.data.shom.fr/INSPIRE/wmts?service=WMTS&request=GetTile&version=1.0.0&layer=${l}&style=normal&tilematrixset=3857&format=image/png&tilematrix={z}&tilecol={x}&tilerow={y}`;
+ if(C.litto)tpl.push([sh('LITTO3D_BZH_2018_2021_PYR_3857_WMTS'),10,15]);if(C.ndf)tpl.push([sh('NDF_PYR-PNG_WLD_3857_WMTS'),9,15]);if(C.delmar)tpl.push([sh('DELMAR_PYR_PNG_WLD_3857_WMTS'),9,13]);
+ if(C.balisage)tpl.push(['https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',9,15]);
+ for(const [t,z0,z1] of tpl)for(let z=z0;z<=z1;z++){const x0=tx(ll[1]-dLng,z),x1=tx(ll[1]+dLng,z),y0=ty(ll[0]+dLat,z),y1=ty(ll[0]-dLat,z);for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)urls.push(t.replace('{z}',z).replace('{x}',x).replace('{y}',y));}
+ return urls;}
+async function preload(){const btn=$('#preDl');if(PRE){PRE.stop=true;return;}const U=preTiles();if(!U.length){$('#preMsg').textContent='Active d\'abord un fond IGN ou des superpositions Shom à préparer.';return;}
+ PRE={stop:false};let done=0,ko=0;btn.textContent='⏸ Arrêter';const upd=()=>{const el=$('#preMsg');if(el)el.textContent=`${done} / ${U.length} morceaux de carte${ko?` (${ko} en échec)`:''}`;};
+ let i=0;const worker=async()=>{while(i<U.length&&!PRE.stop){const u=U[i++];try{await fetch(u,{mode:'no-cors'});}catch(e){ko++;}done++;if(done%10===0)upd();}};
+ await Promise.all([1,2,3,4,5,6].map(worker));upd();const st=PRE.stop;PRE=null;const b=$('#preDl');if(b)b.textContent=st?'⬇️ Reprendre la préparation':'✅ Cartes prêtes (relancer pour mettre à jour)';
+ if(!st)toast('Cartes autour du port prêtes, même sans réseau.');}
 /* ===== Marées (Binic) ===== */
 const thm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 const mf=h=>h.toFixed(2).replace('.',',');
 const midnight=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime();};
 function tideNow(){const now=Date.now(),h=tideH(now),up=tideH(now+6e5)>h;const ex=tideExt(now-7*36e5,now+14*36e5);const nx=ex.find(e=>e.t>now),pv=[...ex].reverse().find(e=>e.t<=now);
  const nPM=ex.find(e=>e.t>now&&e.pm)||ex.find(e=>e.pm);const lastPM=[...ex].reverse().find(e=>e.pm&&e.t<=now);
- let gate=null;for(const p of ex.filter(e=>e.pm)){const g=binicGate(p);if(g.o&&g.c&&now>=g.o&&now<=g.c){gate={open:true,until:g.c};break;}}
- if(!gate){const fut=ex.filter(e=>e.pm&&e.t>now-3*36e5).map(p=>({p,g:binicGate(p)})).find(x=>x.g.o&&x.g.o>now);gate={open:false,next:fut&&fut.g.o};}
- return {now,h,up,nx,pv,nPM,lastPM,gate};}
+ return {now,h,up,nx,pv,nPM,lastPM};}
 function drawTideChip(){const el=$('#tideChip');if(!el)return;const T=tideNow();const pct=Math.max(0,Math.min(100,(T.h-0.5)/12*100));
- const g=T.gate.open?`<span class="g op">Porte ouverte → ${thm(T.gate.until)}</span>`:T.gate.next?`<span class="g cl">Porte ouvre ${thm(T.gate.next)}</span>`:'';
- el.innerHTML=`<span class="tb"><i style="height:${pct}%"></i></span><span>${mf(T.h)} m ${T.up?'↗':'↘'}</span><small>${T.nx?(T.nx.pm?'PM ':'BM ')+thm(T.nx.t):''}</small>${g}`;}
+ el.innerHTML=`<span class="tb"><i style="height:${pct}%"></i></span><span>${mf(T.h)} m ${T.up?'↗':'↘'}</span><small>${T.nx?(T.nx.pm?'PM ':'BM ')+thm(T.nx.t):''}</small>${T.nPM?`<small>coef ≈ ${tideCoef(T.nPM.h)}</small>`:''}`;}
 function tideCurve(d0,days){const t0=d0,t1=d0+days*864e5,W=340,H=150,P=24;const X=t=>P+(t-t0)/(t1-t0)*(W-P-6),Y=h=>H-18-(h/13)*(H-30);
  let path='';for(let t=t0;t<=t1;t+=9e5)path+=(path?'L':'M')+X(t).toFixed(1)+','+Y(tideH(t)).toFixed(1);
  const ex=tideExt(t0,t1);const now=Date.now();
  const grid=[0,3,6,9,12].map(h=>`<line x1="${P}" x2="${W-6}" y1="${Y(h)}" y2="${Y(h)}" stroke="var(--line)" stroke-width=".6"/><text x="${P-4}" y="${Y(h)+3}" font-size="8" text-anchor="end" fill="var(--mut)">${h}</text>`).join('');
  const hrs=[];for(let t=t0;t<=t1;t+=6*36e5)hrs.push(`<text x="${X(t)}" y="${H-4}" font-size="8" text-anchor="middle" fill="var(--mut)">${new Date(t).getHours()}h</text>`);
- const gates=ex.filter(e=>e.pm).map(p=>{const g=binicGate(p);return g.o&&g.c?`<rect x="${X(g.o)}" y="${Y(13)}" width="${Math.max(1,X(g.c)-X(g.o))}" height="${Y(0)-Y(13)}" fill="#16a34a" opacity=".12"/>`:'';}).join('');
  const lab=ex.map(e=>`<circle cx="${X(e.t)}" cy="${Y(e.h)}" r="2.6" fill="${e.pm?'#0e7c86':'#0f2a5c'}"/><text x="${X(e.t)}" y="${Y(e.h)+(e.pm?-6:12)}" font-size="8.5" font-weight="700" text-anchor="middle" fill="var(--ink)">${thm(e.t)}</text>`).join('');
  const nw=now>=t0&&now<=t1?`<line x1="${X(now)}" x2="${X(now)}" y1="${Y(13)}" y2="${Y(0)}" stroke="#ea580c" stroke-width="1.4" stroke-dasharray="3 2"/><circle cx="${X(now)}" cy="${Y(tideH(now))}" r="4" fill="#ea580c" stroke="#fff" stroke-width="1.5"/>`:'';
- return `<svg viewBox="0 0 ${W} ${H}">${grid}${gates}<line x1="${P}" x2="${W-6}" y1="${Y(8.8)}" y2="${Y(8.8)}" stroke="#16a34a" stroke-width=".8" stroke-dasharray="4 3"/><text x="${W-8}" y="${Y(8.8)-3}" font-size="8" text-anchor="end" fill="#16a34a">porte 8,80 m</text><path d="${path}" fill="none" stroke="#0e7c86" stroke-width="2.2"/><path d="${path}L${X(t1)},${Y(0)}L${X(t0)},${Y(0)}Z" fill="#0e7c86" opacity=".08"/>${hrs.join('')}${lab}${nw}</svg>`;}
+ return `<svg viewBox="0 0 ${W} ${H}">${grid}<path d="${path}" fill="none" stroke="#0e7c86" stroke-width="2.2"/><path d="${path}L${X(t1)},${Y(0)}L${X(t0)},${Y(0)}Z" fill="#0e7c86" opacity=".08"/>${hrs.join('')}${lab}${nw}</svg>`;}
 let TIDE_DAY=0;
 function showTides(){const d0=midnight(Date.now())+TIDE_DAY*864e5;const d1=d0+864e5;const ex=tideExt(d0,d1);const T=tideNow();
  const dl=new Date(d0).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
  const pms=ex.filter(e=>e.pm);
- const gates=pms.map(p=>{const g=binicGate(p);if(g.no)return `<div class="gate no"><b>PM ${thm(p.t)} (${mf(p.h)} m)</b> : la porte ne s'ouvre pas, la mer n'atteint pas 8,80 m.</div>`;
-  const txt=`Ouverture ≈ <b>${g.o?thm(g.o):'?'}</b> · fermeture ≈ <b>${g.c?thm(g.c):'?'}</b>`;return `<div class="gate ${g.uncertain?'unc':''}"><b>PM ${thm(p.t)}</b> · ${txt}${g.uncertain?'<br><small>Pleine mer à peine au-dessus du seuil : ouverture incertaine, appelle la capitainerie.</small>':''}</div>`;}).join('');
- const acc=ex.filter(e=>!e.pm).length?(()=>{const out=[];for(const p of pms){const bm1=tideExt(p.t-8*36e5,p.t).filter(e=>!e.pm).pop(),bm2=tideExt(p.t,p.t+8*36e5).find(e=>!e.pm);if(!bm1||!bm2)continue;const a=tideCross(bm1.t,p.t,(bm1.h+p.h)/2,true),b=tideCross(p.t,bm2.t,(bm2.h+p.h)/2,false);if(a&&b)out.push(`${thm(a)} → ${thm(b)}`);}return out.length?`<p style="margin:8px 0 0"><b>Avant-port (échouage)</b> : accessible à partir de la mi-marée, environ ${out.join(' et ')}.</p>`:'';})():'';
- openModal(`<h3>🌊 Marées à Binic</h3>${TIDE_DAY===0?`<div class="muted">Maintenant : <b>${mf(T.h)} m</b> ${T.up?'↗ montante':'↘ descendante'}</div>`:''}
+ openModal(`<h3>🌊 Marées à Saint-Quay-Portrieux</h3>${TIDE_DAY===0?`<div class="muted">Maintenant : <b>${mf(T.h)} m</b> ${T.up?'↗ montante':'↘ descendante'}</div>`:''}
  <div class="bar" style="margin:8px 0"><button class="sm" id="tdP">‹</button><b style="flex:1;text-align:center;text-transform:capitalize">${dl}</b><button class="sm" id="tdN">›</button></div>
  <div class="tdc">${tideCurve(d0,1)}</div>
  <table class="tdtab">${ex.map(e=>`<tr><td class="${e.pm?'pm':''}">${e.pm?'Pleine mer':'Basse mer'}</td><td><b>${thm(e.t)}</b></td><td>${mf(e.h)} m</td><td>${e.pm?'coef ≈ '+tideCoef(e.h):''}</td></tr>`).join('')}</table>
- <h3 style="margin-top:14px">🚪 Porte du bassin à flot</h3><p class="muted" style="margin:0 0 4px;font-size:13px">Ouverture à 8,80 m (marée montante), fermeture à 9,00 m (marée descendante). Bande verte sur la courbe.</p>${gates||'<div class="muted">Pas de pleine mer ce jour.</div>'}${acc}
- <p class="muted" style="font-size:11px;margin-top:10px">Calcul de l'appli à partir des constantes de marée de Binic (précision habituelle ± 15 min, ± 20 cm). Pression atmosphérique et vent peuvent décaler la porte d'environ 30 min. Pour une entrée serrée, vérifie l'annuaire officiel ou la capitainerie (VHF 9, 02 96 73 61 86). Hauteurs au-dessus du zéro des cartes.</p>
+ <p class="muted" style="font-size:12px;margin-top:10px">⚓ Port d'Armor : accessible à toute heure de marée.</p>
+ <p class="muted" style="font-size:11px;margin-top:6px">Calcul de l'appli (précision habituelle ± 15 min, ± 20 cm), hauteurs au-dessus du zéro des cartes. Pour une marée serrée, vérifie l'annuaire officiel.</p>
  <div class="bar"><span class="sp"></span><button data-close>Fermer</button></div>`);
  $('#tdP').onclick=()=>{TIDE_DAY--;showTides();};$('#tdN').onclick=()=>{TIDE_DAY++;showTides();};}
 $('#tideChip').onclick=()=>{TIDE_DAY=0;showTides();};
