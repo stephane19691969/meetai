@@ -514,6 +514,7 @@ async function importFile(f,msg){try{const d=JSON.parse(await f.text());if(d.app
   const added={};const newInter=[];const taskMap=new Map((S.all.taches||[]).map(t=>[t._id,strip(t)]));
   for(const col of['bateaux','taches','securite','sorties','diagnostics','interventions']){const list=d.cols[col]||[];added[col]=0;
    for(const doc of list){if(!doc||!doc.id)continue;if(have[col]&&have[col].has(doc.id)){const cur=(col==='bateaux'?S.boats:S.all[MAP[col]]||[]).find(x=>x._id===doc.id);
+    if(cur&&doc.merge){await db.collection(col).doc(doc.id).set({...strip(cur),...doc.merge});fixed++;continue;}
     if(cur){const cd=strip(cur);let ch=false;for(const k of['photo','photos','docs']){const inc=doc.data[k];if(inc&&/"data:/.test(JSON.stringify({x:inc}))&&!/"data:/.test(JSON.stringify({x:cd[k]||null}))){cd[k]=inc;ch=true;}}if(ch){await db.collection(col).doc(doc.id).set(cd);fixed++;continue;}}if(cur&&!doc.patch&&/"\/_blob\//.test(JSON.stringify(strip(cur)))&&!/"\/_blob\//.test(JSON.stringify(doc.data))){await db.collection(col).doc(doc.id).set(doc.data);fixed++;}continue;}if(doc.patch)continue;await db.collection(col).doc(doc.id).set(doc.data);added[col]++;
     if(col==='taches')taskMap.set(doc.id,doc.data);if(col==='interventions')newInter.push(doc.data);}}
   newInter.sort((a,b)=>(a.date||'').localeCompare(b.date||''));let maj=0;
@@ -522,7 +523,7 @@ async function importFile(f,msg){try{const d=JSON.parse(await f.text());if(d.app
     if(nt){await db.collection('taches').doc(tid).set(nt);taskMap.set(tid,nt);maj++;}}}
   const lab={bateaux:'bateau',taches:'tâche',interventions:'intervention',sorties:'sortie',securite:'équipement',diagnostics:'diagnostic'};
   const parts=Object.entries(added).filter(([k,v])=>v).map(([k,v])=>`${v} ${lab[k]}${v>1?'s':''}`);
-  $(msg).innerHTML=(parts.length||fixed?(parts.length?`✅ Ajouté : ${parts.join(', ')}.${maj?` ${maj} tâche(s) du plan mise(s) à jour.`:''}`:'')+'':'Rien de nouveau : tout était déjà dans le carnet.')+(fixed?`<br>📷 Photos récupérées sur ${fixed} fiche(s).`:'')+(lost?`<br>⚠️ ${lost} photo(s) absente(s) du fichier.`:'');}
+  $(msg).innerHTML=(parts.length||fixed?(parts.length?`✅ Ajouté : ${parts.join(', ')}.${maj?` ${maj} tâche(s) du plan mise(s) à jour.`:''}`:'')+'':'Rien de nouveau : tout était déjà dans le carnet.')+(fixed?`<br>🔄 ${fixed} fiche(s) existante(s) complétée(s) (photos, n° moteur…).`:'')+(lost?`<br>⚠️ ${lost} photo(s) absente(s) du fichier.`:'');}
  catch(e){$(msg).textContent='Erreur : '+(e.message||e);}}
 function renderXfer(){const el=$('#xfer');if(!el)return;
  if(window.__HOSTED){el.innerHTML=`<div class="card" style="margin:4px 0 12px"><b>🔄 Factures et sauvegarde</b>
