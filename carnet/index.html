@@ -141,6 +141,8 @@ textarea{min-height:70px}
 .scard .ph{aspect-ratio:4/3;background:var(--neu) center/cover no-repeat;display:flex;align-items:center;justify-content:center;position:relative}.scard .ph svg{width:44px;height:44px;opacity:.5}.scard .ph .pill{position:absolute;top:6px;right:6px}
 .scard .tx{padding:8px 10px}.scard .tx b{display:block;font-size:14px;line-height:1.2}.scard .tx small{color:var(--mut);font-size:12px}
 .tl2{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}.tl2 .ev{flex:0 0 132px;scroll-snap-align:start;border-radius:12px;padding:10px;background:var(--neu);border-left:4px solid var(--acc)}.tl2 .ev.bad{border-color:var(--bad);background:var(--badbg)}.tl2 .ev.warn{border-color:var(--warn);background:var(--warnbg)}.tl2 .ev b{display:block;font-size:13px;line-height:1.25}.tl2 .ev small{font-size:11px;color:var(--mut)}.tl2 .ev .d{font-weight:800;font-size:12px;margin-bottom:4px}
+.camrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.drop.cam{border-color:var(--acc);color:var(--ink)}
+.camov{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column}.camov video{flex:1;width:100%;object-fit:contain;background:#000}.camov .cb{display:flex;gap:10px;justify-content:center;align-items:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}.camov .shot{width:72px;height:72px;border-radius:50%;border:5px solid #fff;background:#fff3;cursor:pointer}.camov .cx{color:#fff;background:none;border:1px solid #fff6;border-radius:10px;padding:10px 14px}.camov .msg{color:#fff;padding:24px;text-align:center;line-height:1.5}
 </style>
 </head>
 <body>
@@ -389,7 +391,7 @@ function interForm(id,preTaches){
   <label class="f">Points du plan d'entretien réalisés</label>
   <div class="chk">${cats.map(c=>`<div class="muted" style="margin-top:4px">${esc(c)}</div>`+S.taches.filter(t=>t.cat===c&&t.actif!==false&&!t.done).map(t=>`<label><input type="checkbox" value="${t._id}" ${(i.taches||[]).includes(t._id)?'checked':''}>${esc(t.label)}</label>`).join('')).join('')}</div>
   <label class="f">Photos de facture</label>
-  <label class="drop" for="iFile"><b>Prendre une photo</b> ou choisir des fichiers<br><span class="muted">Images ou PDF</span></label>
+  <div class="camrow"><label class="drop cam" for="iCam">📷 <b>Prendre une photo</b><br><span class="muted">Appareil photo</span></label><label class="drop" for="iFile">📎 <b>Choisir</b><br><span class="muted">Photos ou PDF</span></label></div><input type="file" id="iCam" accept="image/*" capture="environment" style="display:none"><button type="button" class="ghost sm" id="iViseur" style="width:100%;margin-top:6px">L'appareil photo ne s'ouvre pas ? Utiliser le viseur intégré</button>
   <input type="file" id="iFile" accept="image/*,application/pdf" multiple style="display:none">
   <div class="thumbs" id="iThumbs"></div>
   <div id="iAIwrap" style="display:none"><button class="pri" id="iAI" style="width:100%;margin-top:10px">Lire la facture et répartir dans le plan</button></div>${window.__HOSTED?`<div class="note" style="margin-top:10px;font-size:13px">📷 Lecture automatique de facture : ouvre <a href="${CLAUDE_URL}" target="_blank" rel="noopener"><b>la version Claude</b></a>, ajoute la facture, puis touche « Transférer vers l'appli Mael » et importe le fichier ici (onglet Bord).</div>`:''}
@@ -401,12 +403,13 @@ function interForm(id,preTaches){
   const draw=()=>{$('#iThumbs').innerHTML=photos.map((p,k)=>`<div style="position:relative">${p.type==='application/pdf'?`<span class="pdf">PDF</span>`:`<img src="${esc(p.url)}" alt="">`}<button class="sm" data-rm="${k}" style="position:absolute;top:-6px;right:-6px;padding:0 6px;border-radius:99px" aria-label="Retirer">×</button></div>`).join('')+pending.map(()=>'<span class="pdf">Envoi…</span>').join('');};
   draw();
   $('#iThumbs').onclick=e=>{const k=e.target.dataset.rm;if(k!==undefined){photos.splice(Number(k),1);draw();}};
-  $('#iFile').onchange=async e=>{if(!assets){$('#iErr').textContent='L\'envoi de photos n\'est pas disponible dans cette vue.';return;}
-    const files=[...e.target.files];e.target.value='';
+  const addFiles=async files=>{if(!assets){$('#iErr').textContent='L\'envoi de photos n\'est pas disponible dans cette vue.';return;}
     for(const f of files){pending.push(f);draw();
       rawFiles.push(f);try{const b=await compress(f);const r=await assets.upload(b);photos.push({id:r.id,url:r.url||('/_blob/'+r.id),type:r.contentType||b.type,name:f.name});}
       catch(err){$('#iErr').textContent='Une photo n\'a pas pu être envoyée. Réessaie.';}
       pending.shift();draw();}aiShow();};
+  const pick=e=>{const f=[...e.target.files];e.target.value='';if(f.length)addFiles(f);};$('#iFile').onchange=pick;$('#iCam').onchange=pick;
+  $('#iViseur').onclick=async()=>{const b=await openCam();if(b)addFiles([new File([b],'facture-'+Date.now()+'.jpg',{type:'image/jpeg'})]);};
   const actives=S.taches.filter(t=>t.actif!==false).sort((a,b)=>a.ordre-b.ordre);
   const aiShow=()=>{$('#iAIwrap').style.display=(sampleFn&&imgOK&&rawFiles.length)?'':'none';};
   const drawLines=()=>{if(!lignes.length){$('#iLines').innerHTML='';return;}
@@ -476,6 +479,17 @@ function renderInfog(){const el=$('#infog');if(!el)return;
  el.onclick=e=>{if(e.target.closest('[data-big]'))return;const g=e.target.closest('[data-go]');if(g)location.hash=g.dataset.go;};}
 let SV=false;
 function secuGrid(F){return `<div class="sgrid">${F.map(s=>{const st=secuStatus(s);const u=s.photo&&s.photo.url;return `<div class="scard" data-secu="${s._id}"><div class="ph" ${u?`style="background-image:url('${esc(u)}')"`:''}>${u?'':icoSvg(s)}<span class="pill ${st.cls}">${st.txt}</span></div><div class="tx"><b>${esc(s.item)}</b><small>${esc(s.cat)}${s.nb?' · '+esc(s.nb):''}${s.dlc?' · '+fmtD(s.dlc):''}</small></div></div>`;}).join('')}</div>`;}
+
+/* ---------- viseur intégré (si l'appareil photo du téléphone ne s'ouvre pas) ---------- */
+function openCam(){return new Promise(async res=>{const ov=document.createElement('div');ov.className='camov';document.body.appendChild(ov);let st=null;
+ const done=b=>{if(st)st.getTracks().forEach(t=>t.stop());ov.remove();res(b);};
+ try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('no');
+  st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false});
+  ov.innerHTML='<video playsinline autoplay muted></video><div class="cb"><button class="cx" data-x>Annuler</button><button class="shot" data-s aria-label="Prendre la photo"></button><span style="width:78px"></span></div>';
+  const v=ov.querySelector('video');v.srcObject=st;await v.play().catch(()=>{});
+  ov.querySelector('[data-x]').onclick=()=>done(null);
+  ov.querySelector('[data-s]').onclick=()=>{const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(b=>done(b),'image/jpeg',0.9);};}
+ catch(e){ov.innerHTML='<div class="msg"><b>Caméra inaccessible dans cette vue.</b><br><br>Prends la facture en photo avec l\'appareil photo du téléphone, puis touche « 📎 Choisir » pour l\'ajouter.<br><br>Astuce : ouvre l\'appli dans le navigateur (Safari ou Chrome) pour pouvoir utiliser l\'appareil photo directement.</div><div class="cb"><button class="cx" data-x>Compris</button></div>';ov.querySelector('[data-x]').onclick=()=>done(null);}});}
 /* ---------- transfert entre la version Claude et l'appli hébergée ---------- */
 const CLAUDE_URL='https://claude.ai/artifact/QJeKWftzcRZkBUT8FMRkCV';
 const HOST_URL='https://stephane19691969.github.io/meetai/carnet/';
