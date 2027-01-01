@@ -143,6 +143,20 @@ textarea{min-height:70px}
 .tl2{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}.tl2 .ev{flex:0 0 132px;scroll-snap-align:start;border-radius:12px;padding:10px;background:var(--neu);border-left:4px solid var(--acc)}.tl2 .ev.bad{border-color:var(--bad);background:var(--badbg)}.tl2 .ev.warn{border-color:var(--warn);background:var(--warnbg)}.tl2 .ev b{display:block;font-size:13px;line-height:1.25}.tl2 .ev small{font-size:11px;color:var(--mut)}.tl2 .ev .d{font-weight:800;font-size:12px;margin-bottom:4px}
 .camrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.drop.cam{border-color:var(--acc);color:var(--ink)}
 .camov{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column}.camov video{flex:1;width:100%;object-fit:contain;background:#000}.camov .cb{display:flex;gap:10px;justify-content:center;align-items:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}.camov .shot{width:72px;height:72px;border-radius:50%;border:5px solid #fff;background:#fff3;cursor:pointer}.camov .cx{color:#fff;background:none;border:1px solid #fff6;border-radius:10px;padding:10px 14px}.camov .msg{color:#fff;padding:24px;text-align:center;line-height:1.5}
+
+.yrchart{display:flex;align-items:flex-end;gap:4px;height:130px;overflow-x:auto;padding:18px 2px 0;scroll-snap-type:x proximity}
+.yrchart .c{flex:0 0 26px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;cursor:pointer;scroll-snap-align:end}
+.yrchart .st{width:18px;display:flex;flex-direction:column-reverse;border-radius:5px 5px 2px 2px;overflow:hidden;background:var(--neu)}
+.yrchart .st i{display:block;width:100%}.yrchart small{font-size:9px;color:var(--mut);margin-top:3px;transform:rotate(-45deg);white-space:nowrap}
+.yrchart .c.sel .st{outline:2px solid var(--acc);outline-offset:1px}
+.yr{border:1px solid var(--line);border-radius:14px;margin:8px 0;background:var(--card);overflow:hidden}
+.yr summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}.yr summary::-webkit-details-marker{display:none}
+.yr .yy{font-weight:800;font-size:18px;min-width:48px}.yr .meta{flex:1;font-size:12px;color:var(--mut)}
+.yr .dots{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}.yr .dots i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.ydone{background:#16a34a}.ymiss{background:#dc2626}.ytodo{background:#f59e0b}.ynd{background:#cbd5e1}
+.yr .in{padding:0 12px 12px;font-size:13px}.yr .tl{display:grid;grid-template-columns:1fr auto;gap:4px 8px;margin:6px 0}
+.yr .tg{display:inline-block;padding:2px 7px;border-radius:8px;font-size:11px;font-weight:700;color:#fff}
+.yleg{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin:6px 0}.yleg i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:4px;vertical-align:-1px}
 </style>
 </head>
 <body>
@@ -196,9 +210,10 @@ textarea{min-height:70px}
 <section id="s-entretien">
   <div class="ptitle"><h1>Entretien</h1><p>Plan préventif et historique des interventions</p></div>
   <div class="bar"><button id="addPlan" style="flex:1">+ Planifier</button><button class="pri" id="addInt" style="flex:1">+ Intervention</button></div>
-  <div class="seg" id="segE" style="display:flex;margin-bottom:10px"><button data-m="plan" class="on" style="flex:1">Plan préventif</button><button data-m="hist" style="flex:1">Historique</button></div>
+  <div class="seg" id="segE" style="display:flex;margin-bottom:10px"><button data-m="plan" class="on" style="flex:1">Plan préventif</button><button data-m="hist" style="flex:1">Historique</button><button data-m="years" style="flex:1">Année par année</button></div>
   <div class="chips" id="pFilt"><button data-pf="all" class="on">Tout</button><button data-pf="late">À faire</button><button data-pf="soon">Bientôt</button><button data-pf="ok">À jour</button></div><div id="ePlan"></div>
   <div id="eHist" style="display:none"></div>
+  <div id="eYears" style="display:none"></div>
 </section>
 
 <section id="s-securite">
@@ -271,7 +286,7 @@ function secuStatus(s){
 
 /* ---------- rendu ---------- */
 function applyBoat(){const m=x=>(x.boat||'b1')===S.cur;['taches','inter','sorties','secu','diags'].forEach(k=>S[k]=S.all[k].filter(m));S.cfg=S.boats.find(b=>b._id===S.cur)||{};}
-function renderAll(){applyBoat();renderHeader();renderBord();renderInfog();renderFicheTech();renderPlan();renderHist();renderSorties();renderSecu();if(D.view!=='run')renderDiag();renderFiches();}
+function renderAll(){applyBoat();renderHeader();renderBord();renderInfog();renderFicheTech();renderPlan();renderHist();if($('#eYears')&&$('#eYears').style.display!=='none')renderYears();renderSorties();renderSecu();if(D.view!=='run')renderDiag();renderFiches();}
 function renderHeader(){const c=S.cfg;$('#hName').innerHTML=`${esc(c.nom||'Mon bateau')}${S.boats.length>1?' ▾':''}<br><span class="sub">${esc([[c.constructeur,c.modele].filter(Boolean).join(' '),c.immat].filter(Boolean).join(' · ')||'Carnet de bord')}</span>`;$('#hAv').innerHTML=c.photo&&c.photo.url?`<img src="${esc(c.photo.url)}" alt="">`:esc((c.nom||c.modele||'B')[0].toUpperCase());}
 function health(){const per=S.taches.filter(t=>t.actif!==false&&(t.mois||t.heures||t.oneoff)&&!t.done);const dated=per.filter(t=>!['todo'].includes(tacheStatus(t).k));
   const ent=dated.length?100*dated.filter(t=>tacheStatus(t).k!=='late').length/dated.length:null;
@@ -480,6 +495,41 @@ function renderInfog(){const el=$('#infog');if(!el)return;
 let SV=false;
 function secuGrid(F){return `<div class="sgrid">${F.map(s=>{const st=secuStatus(s);const u=s.photo&&s.photo.url;return `<div class="scard" data-secu="${s._id}"><div class="ph" ${u?`style="background-image:url('${esc(u)}')"`:''}>${u?'':icoSvg(s)}<span class="pill ${st.cls}">${st.txt}</span></div><div class="tx"><b>${esc(s.item)}</b><small>${esc(s.cat)}${s.nb?' · '+esc(s.nb):''}${s.dlc?' · '+fmtD(s.dlc):''}</small></div></div>`;}).join('')}</div>`;}
 
+
+/* ---------- entretien année par année ---------- */
+let YSEL=null;
+function yearData(){const now=new Date(),cy=now.getFullYear();const I=[...S.inter].filter(i=>i.date).sort((a,b)=>a.date.localeCompare(b.date));
+ if(!I.length)return null;const y0=+I[0].date.slice(0,4);
+ const doneIn={};I.forEach(i=>(i.taches||[]).forEach(t=>{(doneIn[t]=doneIn[t]||new Set()).add(+i.date.slice(0,4));}));
+ const T=S.taches.filter(t=>t.actif!==false&&t.mois&&t.mois>=12&&t.mois<=60&&!t.oneoff&&(/moteur/i.test(t.cat||'')||doneIn[t._id])).sort((a,b)=>(a.ordre??0)-(b.ordre??0));
+ const years=[];for(let y=cy;y>=y0;y--){const ints=I.filter(i=>i.date.startsWith(y+''));const spent=ints.reduce((a,i)=>a+(Number(i.montant)||0),0);
+  const rows=T.map(t=>{const every=Math.max(1,Math.round(t.mois/12));const D=doneIn[t._id]||new Set();let st;
+   if(D.has(y))st='done';else{let cov=false;for(let k=1;k<every;k++)if(D.has(y-k))cov=true;
+    if(cov)st='nd';else if(y===cy)st=(now.getMonth()<11?'todo':'miss');else if(y<y0)st='nd';else st='miss';}
+   return {t,st};});
+  const exp=rows.filter(r=>r.st!=='nd').length,dn=rows.filter(r=>r.st==='done').length;
+  years.push({y,ints,spent,rows,exp,dn,pct:exp?Math.round(100*dn/exp):null});}
+ return {years,T,cy};}
+function renderYears(){const el=$('#eYears');if(!el)return;const Y=yearData();
+ if(!Y){el.innerHTML='<div class="empty">Ajoute des interventions pour voir l\'historique année par année.</div>';return;}
+ const chr=[...Y.years].reverse().map(d=>{const h=100,ex=Math.max(1,d.exp);const g=d.dn/ex*h,r=d.rows.filter(x=>x.st==='miss').length/ex*h,o=d.rows.filter(x=>x.st==='todo').length/ex*h;
+  return `<div class="c ${YSEL===d.y?'sel':''}" data-yr="${d.y}" title="${d.y} : ${d.dn}/${d.exp}"><div class="st" style="height:${h}px"><i class="ydone" style="height:${g}%"></i><i class="ytodo" style="height:${o}%"></i><i class="ymiss" style="height:${r}%"></i></div><small>${d.y}</small></div>`;}).join('');
+ const tot=Y.years.reduce((a,d)=>a+d.spent,0),nb=Y.years.reduce((a,d)=>a+d.ints.length,0),noDoc=Y.years.filter(d=>!d.ints.length&&d.y!==Y.cy).length;
+ const lbl=t=>esc(((t.label||'').replace(/ et remplacement du filtre à huile/,' + filtre').replace(/^Remplacement de la /,'').replace(/ \(concessionnaire\)/,'')).replace(/^./,c=>c.toUpperCase()));
+ el.innerHTML=`<div class="card" style="padding:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><b>Entretiens prévus réalisés par année</b><span class="muted" style="font-size:12px">${nb} interventions · ${Math.round(tot).toLocaleString('fr-FR')} €</span></div>
+  <div class="yrchart" id="yrChart">${chr}</div>
+  <div class="yleg"><span><i class="ydone"></i>réalisé</span><span><i class="ymiss"></i>non réalisé</span><span><i class="ytodo"></i>à faire cette année</span><span><i class="ynd"></i>pas dû (fait les années d'avant)</span></div>
+  <div class="muted" style="font-size:12px">Suivi de ${Y.T.length} entretiens périodiques du plan (moteur et points déjà facturés).${noDoc?` ${noDoc} année(s) sans aucune facture retrouvée.`:''}</div></div>
+  ${Y.years.map(d=>{const bad=d.rows.filter(r=>r.st==='miss'),ok=d.rows.filter(r=>r.st==='done'),todo=d.rows.filter(r=>r.st==='todo');
+   const col=d.pct==null?'var(--mut)':d.pct>=80?'#16a34a':d.pct>=40?'#f59e0b':'#dc2626';
+   return `<details class="yr" id="yr${d.y}" ${YSEL===d.y?'open':''}><summary><span class="yy">${d.y}</span><span class="meta">${d.ints.length?`${d.ints.length} intervention${d.ints.length>1?'s':''} · ${Math.round(d.spent).toLocaleString('fr-FR')} €`:d.y===Y.cy?'<i>année en cours</i>':'<i>aucune facture</i>'}<span class="dots">${d.rows.map(r=>`<i class="y${r.st}" title="${lbl(r.t)}"></i>`).join('')}</span></span><b style="color:${d.y===Y.cy&&!bad.length?'#f59e0b':col};font-size:16px">${d.y===Y.cy&&!bad.length?'en cours':d.pct==null?'–':d.pct+' %'}</b></summary>
+   <div class="in">${d.ints.length?`<div class="muted" style="font-weight:700;margin:2px 0 4px">Interventions</div>${d.ints.map(i=>`<div class="tl" style="cursor:pointer" data-open-int="${i._id}"><span>${fmtD(i.date)} · ${esc(i.titre||'')}</span><b>${i.montant!=null&&i.montant!==''?Math.round(i.montant).toLocaleString('fr-FR')+' €':'–'}</b></div>`).join('')}`:''}
+   ${ok.length?`<div class="muted" style="font-weight:700;margin:8px 0 4px">Réalisé</div>${ok.map(r=>`<span class="tg ydone" style="margin:2px">${lbl(r.t)}</span>`).join('')}`:''}
+   ${todo.length?`<div class="muted" style="font-weight:700;margin:8px 0 4px">À faire cette année</div>${todo.map(r=>`<span class="tg ytodo" style="margin:2px">${lbl(r.t)}</span>`).join('')}`:''}
+   ${bad.length?`<div class="muted" style="font-weight:700;margin:8px 0 4px">Non réalisé${d.ints.length?'':' (ou facture manquante)'}</div>${bad.map(r=>`<span class="tg ymiss" style="margin:2px">${lbl(r.t)}</span>`).join('')}`:''}</div></details>`;}).join('')}`;
+ const ch=$('#yrChart');ch.scrollLeft=ch.scrollWidth;
+ ch.onclick=e=>{const c=e.target.closest('[data-yr]');if(!c)return;YSEL=+c.dataset.yr;renderYears();const d=$('#yr'+YSEL);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});}};
+ el.querySelectorAll('[data-open-int]').forEach(r=>r.onclick=()=>{const it=S.inter.find(i=>i._id===r.dataset.openInt);if(it)interForm(it._id);});}
 /* ---------- viseur intégré (si l'appareil photo du téléphone ne s'ouvre pas) ---------- */
 function openCam(){return new Promise(async res=>{const ov=document.createElement('div');ov.className='camov';document.body.appendChild(ov);let st=null;
  const done=b=>{if(st)st.getTracks().forEach(t=>t.stop());ov.remove();res(b);};
@@ -851,7 +901,7 @@ let rT=null;const later=()=>{clearTimeout(rT);rT=setTimeout(renderAll,30);};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tache],[data-inter],[data-sortie],[data-secu],[data-big]');if(!b)return;
   if(b.dataset.tache)tacheMenu(b.dataset.tache);else if(b.dataset.inter)interForm(b.dataset.inter);else if(b.dataset.sortie)sortieForm(b.dataset.sortie);else if(b.dataset.secu)secuForm(b.dataset.secu);
   else if(b.dataset.big&&!b.closest('#sheet'))openModal(`<div class="big"><img src="${esc(b.dataset.big)}" alt="Facture"></div><div class="bar"><span class="sp"></span><button data-close>Fermer</button></div>`);});
-$('#segE').onclick=e=>{const m=e.target.dataset.m;if(!m)return;[...$('#segE').children].forEach(x=>x.classList.toggle('on',x.dataset.m===m));$('#ePlan').style.display=m==='plan'?'':'none';$('#eHist').style.display=m==='hist'?'':'none';};
+$('#segE').onclick=e=>{const m=e.target.dataset.m;if(!m)return;[...$('#segE').children].forEach(x=>x.classList.toggle('on',x.dataset.m===m));$('#ePlan').style.display=m==='plan'?'':'none';$('#eHist').style.display=m==='hist'?'':'none';$('#eYears').style.display=m==='years'?'':'none';$('#pFilt').style.display=m==='plan'?'':'none';if(m==='years')renderYears();};
 $('#addInt').onclick=()=>interForm(null);$('#qaSortie').onclick=()=>sortieForm(null);$('#qaFact').onclick=()=>interForm(null);$('#qaDiag').onclick=()=>{location.hash='#diag';};$('#qaSecu').onclick=()=>{location.hash='#securite';};$('#addSortie').onclick=()=>sortieForm(null);$('#addSecu').onclick=()=>secuForm(null);
 
 const boat={active:true,label(){}};
