@@ -541,6 +541,14 @@ function openCam(){return new Promise(async res=>{const ov=document.createElemen
   ov.querySelector('[data-x]').onclick=()=>done(null);
   ov.querySelector('[data-s]').onclick=()=>{const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(b=>done(b),'image/jpeg',0.9);};}
  catch(e){ov.innerHTML='<div class="msg"><b>Caméra inaccessible dans cette vue.</b><br><br>Prends la facture en photo avec l\'appareil photo du téléphone, puis touche « 📎 Choisir » pour l\'ajouter.<br><br>Astuce : ouvre l\'appli dans le navigateur (Safari ou Chrome) pour pouvoir utiliser l\'appareil photo directement.</div><div class="cb"><button class="cx" data-x>Compris</button></div>';ov.querySelector('[data-x]').onclick=()=>done(null);}});}
+
+/* mises à jour du plan appliquées automatiquement dans l'appli hébergée (aucune donnée personnelle) */
+const MIGR=['plan-simplifie-2027-01'];
+async function autoMigr(){let done=[];try{done=JSON.parse(localStorage.getItem('carnet_migr')||'[]');}catch(e){}
+ const todo=MIGR.filter(m=>!done.includes(m));if(!todo.length)return;
+ for(let i=0;i<40&&!(S.loaded&&S.loaded.taches);i++)await new Promise(r=>setTimeout(r,250));
+ if(!(S.taches||[]).length)return;
+ for(const m of todo){try{const r=await fetch('migr/'+m+'.json',{cache:'no-store'});if(!r.ok)continue;const txt=await r.text();await importFile({text:async()=>txt},'#xMsg');done.push(m);localStorage.setItem('carnet_migr',JSON.stringify(done));}catch(e){}}}
 /* ---------- transfert entre la version Claude et l'appli hébergée ---------- */
 const CLAUDE_URL='https://claude.ai/artifact/QJeKWftzcRZkBUT8FMRkCV';
 const HOST_URL='https://stephane19691969.github.io/meetai/carnet/';
@@ -584,7 +592,8 @@ function renderXfer(){const el=$('#xfer');if(!el)return;
   <button class="ghost sm" id="xOut">💾 Sauvegarder</button></div><div id="xMsg" style="margin-top:8px;font-size:13px"></div><a href="installer.html" style="display:block;margin-top:8px;font-size:13px;font-weight:700;color:var(--acc)">Installer l'icône Carnet Mael sur ce téléphone</a></div>`;
   $('#xIn').onchange=e=>{const f=e.target.files[0];if(f){$('#xMsg').textContent='Import en cours…';importFile(f,'#xMsg');}e.target.value='';};
   $('#xOut').onclick=()=>exportAll($('#xOut'),'#xMsg');
-  setTimeout(()=>{if(!(S.boats||[]).length&&el.parentNode)el.parentNode.prepend(el);},900);}
+  setTimeout(()=>{if(!(S.boats||[]).length&&el.parentNode)el.parentNode.prepend(el);},900);
+  autoMigr();}
  else{el.innerHTML=`<div class="card" style="margin:4px 0 12px"><b>📲 Appli Carnet Mael (hors Claude)</b>
   <p class="muted" style="margin:6px 0 10px;font-size:13px">Après avoir ajouté une facture ici, transfère tes données vers l'appli installée sur ton téléphone : touche le bouton, puis dans l'appli, « Importer un fichier ».</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri sm" id="xOut">📤 Transférer vers l'appli Mael</button><a class="ghost sm" href="${HOST_URL}installer.html" target="_blank" rel="noopener" style="text-decoration:none">Installer l'appli ↗</a></div>
