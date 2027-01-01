@@ -331,8 +331,8 @@ function renderPlan(){
   if(!S.taches.length){$('#ePlan').innerHTML=`<div class="empty">${S.loaded.taches?'Aucune tâche d\'entretien.':'Chargement…'}</div>`;return;}
   const grp=k=>k==='late'||k==='todo'?'late':k==='soon'?'soon':k==='ok'||k==='done'||k==='routine'?'ok':'na';
   const key=c=>{const ts=S.taches.filter(t=>t.cat===c);return (ts.every(t=>t.actif===false)?1e6:0)+Math.min(...ts.map(t=>t.ordre??0));};
-  const cats=[...new Set(S.taches.map(t=>t.cat))].sort((a,b)=>key(a)-key(b));
-  const html=cats.map((c,ci)=>{const all=S.taches.filter(t=>t.cat===c).sort((a,b)=>a.ordre-b.ordre);const ts=all.filter(t=>PF==='all'||grp(tacheStatus(t).k)===PF);if(!ts.length)return '';
+  const cats=[...new Set(S.taches.filter(t=>t.actif!==false).map(t=>t.cat))].sort((a,b)=>key(a)-key(b));
+  const html=cats.map((c,ci)=>{const all=S.taches.filter(t=>t.cat===c&&t.actif!==false).sort((a,b)=>a.ordre-b.ordre);const ts=all.filter(t=>PF==='all'||grp(tacheStatus(t).k)===PF);if(!ts.length)return '';
     const cnt=k=>all.filter(t=>grp(tacheStatus(t).k)===k).length;const off=all.every(t=>t.actif===false);const open=PF!=='all'||(!off&&(cnt('late')||cnt('soon')||ci===0));let sub=null;
     return `<details class="cat" ${open?'open':''}><summary><span class="t">${esc(c)}<div class="muted" style="font-weight:500">${off?'Désactivé':all.length+' point(s)'}</div></span>${cnt('late')?`<span class="pill bad">${cnt('late')}</span>`:''}${cnt('soon')?`<span class="pill warn">${cnt('soon')}</span>`:''}${!off&&!cnt('late')&&!cnt('soon')?'<span class="pill ok">OK</span>':''}</summary><div class="inner">${ts.map(t=>{const st=tacheStatus(t);const hd=(t.sub&&t.sub!==sub)?`<div class="muted" style="padding-top:10px;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em">${esc(sub=t.sub)}</div>`:'';return hd+`<div class="row"><div class="t"><b style="${t.actif===false?'opacity:.5':''}">${esc(t.label)}</b><small>${esc(t.perio)}${t.last?' · fait le '+fmtD(t.last):''}${t.lastH!=null&&t.lastH!==''?' à '+t.lastH+' h':''}${st.next&&st.k!=='na'?' · prochain : '+esc(st.next):''}</small>${(()=>{const p=partsFor(t._id);return p&&p.items.length?`<div class="parts">Pièces (${fmtD(p.date)}) : ${p.items.map(x=>`<b>${esc(x.libelle)}</b>${x.ref?' '+esc(x.ref):''}${x.prix!=null?' – '+eur2(x.prix):''}`).join(' · ')}</div>`:''})()}</div>
       <span class="pill ${st.cls}">${st.txt}</span><button class="sm" data-tache="${t._id}" aria-label="Détails">⋯</button></div>`;}).join('')}</div></details>`;}).join('');
@@ -501,6 +501,7 @@ let YSEL=null;
 function yearData(){const now=new Date(),cy=now.getFullYear();const I=[...S.inter].filter(i=>i.date).sort((a,b)=>a.date.localeCompare(b.date));
  if(!I.length)return null;const y0=+I[0].date.slice(0,4);
  const doneIn={};I.forEach(i=>(i.taches||[]).forEach(t=>{(doneIn[t]=doneIn[t]||new Set()).add(+i.date.slice(0,4));}));
+ S.taches.forEach(t=>{if(t.incl&&t.incl.length){const u=doneIn[t._id]||new Set();t.incl.forEach(k=>(doneIn[k]||[]).forEach(y=>u.add(y)));if(u.size)doneIn[t._id]=u;}});
  const T=S.taches.filter(t=>t.actif!==false&&t.mois&&t.mois>=12&&t.mois<=60&&!t.oneoff&&(/moteur/i.test(t.cat||'')||doneIn[t._id])).sort((a,b)=>(a.ordre??0)-(b.ordre??0));
  const years=[];for(let y=cy;y>=y0;y--){const ints=I.filter(i=>i.date.startsWith(y+''));const spent=ints.reduce((a,i)=>a+(Number(i.montant)||0),0);
   const rows=T.map(t=>{const every=Math.max(1,Math.round(t.mois/12));const D=doneIn[t._id]||new Set();let st;
@@ -573,7 +574,7 @@ async function importFile(f,msg){try{const d=JSON.parse(await f.text());if(d.app
     if(nt){await db.collection('taches').doc(tid).set(nt);taskMap.set(tid,nt);maj++;}}}
   const lab={bateaux:'bateau',taches:'tâche',interventions:'intervention',sorties:'sortie',securite:'équipement',diagnostics:'diagnostic'};
   const parts=Object.entries(added).filter(([k,v])=>v).map(([k,v])=>`${v} ${lab[k]}${v>1?'s':''}`);
-  $(msg).innerHTML=(parts.length||fixed?(parts.length?`✅ Ajouté : ${parts.join(', ')}.${maj?` ${maj} tâche(s) du plan mise(s) à jour.`:''}`:'')+'':'Rien de nouveau : tout était déjà dans le carnet.')+(fixed?`<br>🔄 ${fixed} fiche(s) existante(s) complétée(s) (photos, n° moteur…).`:'')+(lost?`<br>⚠️ ${lost} photo(s) absente(s) du fichier.`:'');}
+  $(msg).innerHTML=(parts.length||fixed?(parts.length?`✅ Ajouté : ${parts.join(', ')}.${maj?` ${maj} tâche(s) du plan mise(s) à jour.`:''}`:'')+'':'Rien de nouveau : tout était déjà dans le carnet.')+(fixed?`<br>🔄 ${fixed} fiche(s) existante(s) mise(s) à jour.`:'')+(lost?`<br>⚠️ ${lost} photo(s) absente(s) du fichier.`:'');}
  catch(e){$(msg).textContent='Erreur : '+(e.message||e);}}
 function renderXfer(){const el=$('#xfer');if(!el)return;
  if(window.__HOSTED){el.innerHTML=`<div class="card" style="margin:4px 0 12px"><b>🔄 Factures et sauvegarde</b>
